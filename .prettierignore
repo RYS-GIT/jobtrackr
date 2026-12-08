@@ -1,0 +1,5 @@
+src/generated/
+package-lock.json
+.next/
+node_modules/
+prisma/migrations/
