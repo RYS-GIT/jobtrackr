@@ -1,0 +1,38 @@
+# JobTrackr
+
+AI-assisted job-application tracker. Next.js 15 App Router, TypeScript (strict), Tailwind, Prisma + Postgres/pgvector, Zod, Ollama (local LLM + embeddings).
+Hard rule: the project must stay free. No paid APIs, SDKs, services or hosting.
+
+## Commands
+- Models: `ollama serve` must be running; models in .env (LLM_MODEL, EMBED_MODEL)
+- DB: `docker compose up -d`, then `npx prisma migrate dev --name <name>` after schema edits
+- Dev: `npm run dev`
+- Lint + typecheck: `npm run lint && npx tsc --noEmit`
+- Unit tests: `npm run test` (Vitest) — single file: `npx vitest run path/to/file`
+- E2E: `npm run test:e2e` (Playwright)
+- RAG eval: `npm run eval:rag` (needs Ollama running)
+
+## Structure
+- `src/app/` routes and pages; server actions in `src/app/**/actions.ts`
+- `src/lib/ai/` the only place that calls Ollama; prompts in `src/lib/ai/prompts/`
+- `src/lib/rag/` chunking, ingest, retrieval, answer building
+- `src/lib/` db client, Zod schemas, pure helpers (unit-test these)
+
+## Conventions
+- Server Components by default; `"use client"` only when needed
+- Validate all input and every LLM JSON response with Zod (`src/lib/schemas.ts`)
+- Model names come from env via `src/lib/ai/config.ts`, never hardcoded
+- Vector search uses raw SQL in `retrieve.ts` only; vectors are 768-dim (nomic-embed-text)
+- No `any`. Named exports only. Tailwind only.
+
+## Workflow rules
+- For any change over ~50 lines, propose a plan first and wait for approval
+- Never add a dependency or service that costs money; ask first if unsure
+- Tests and CI never call a model: mock `llm.ts` and `embeddings.ts`
+- Keep prompts short; cap output with num_predict
+- Run lint, typecheck and tests before saying "done"; run the RAG eval after changing prompts, chunking or models
+- Never read or edit `.env`; never commit secrets
+- Conventional Commit messages (feat:, fix:, test:)
+
+## Compact instructions
+When compacting, keep: files changed, failing tests, eval scores, decisions made, next step.
