@@ -44,3 +44,9 @@ next-env.d.ts
 # local Claude Code files
 .claude/settings.local.json
 CLAUDE.local.md
+# playwright
+/test-results/
+/playwright-report/
+
+# prisma generated client
+/src/generated/
