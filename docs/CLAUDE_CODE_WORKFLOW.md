@@ -1,0 +1,10 @@
+# Claude Code workflow notes
+
+A running log of what needed fixing or setting up while working with Claude Code.
+
+## M1: setup
+
+- `gh` wasn't installed or logged in. Installed with `brew install gh`, authenticated with `gh auth login`, and added read-only `gh` commands (`auth status`, `pr list/view/diff/checks`) to the allow list in `.claude/settings.json`.
+- `npm i` resolved `prisma` to the 8.0 release candidate, whose CLI has no `migrate dev`. Pinned `prisma` and `@prisma/client` to 7.10.1.
+- `git push` is in the deny list, so pushes are done by the user. The PR was created with `gh pr create` after login.
+- Moved `app/` to `src/app/`. Deleting `.next` leaves a stale type cache; regenerate it with `npx next typegen`.
