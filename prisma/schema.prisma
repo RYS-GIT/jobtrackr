@@ -21,9 +21,11 @@ model Application {
   id        String            @id @default(cuid())
   company   String
   role      String
+  url       String?
+  appliedOn DateTime          @default(now()) @db.Date
   status    ApplicationStatus @default(APPLIED)
+  jdText    String?           @db.Text
   notes     String?
-  appliedAt DateTime          @default(now())
   createdAt DateTime          @default(now())
   updatedAt DateTime          @updatedAt
 }
