@@ -8,3 +8,7 @@ A running log of what needed fixing or setting up while working with Claude Code
 - `npm i` resolved `prisma` to the 8.0 release candidate, whose CLI has no `migrate dev`. Pinned `prisma` and `@prisma/client` to 7.10.1.
 - `git push` is in the deny list, so pushes are done by the user. The PR was created with `gh pr create` after login.
 - Moved `app/` to `src/app/`. Deleting `.next` leaves a stale type cache; regenerate it with `npx next typegen`.
+
+## M3: CRUD
+
+- `/new-feature` listed out-of-scope items at the end of its plan. From that list I chose to do the delete confirmation, and deferred the e2e tests and the server action tests to stay on schedule.
