@@ -1,18 +1,25 @@
 import { z } from "zod";
+import { EMBED_DIM } from "@/lib/ai/defaults";
+
+const blankEnvToUndefined = (v: unknown): unknown => (typeof v === "string" && v.trim() === "" ? undefined : v);
 
 export const aiEnvSchema = z.object({
-  OLLAMA_HOST: z.preprocess(
-    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
-    z.url().default("http://127.0.0.1:11434"),
-  ),
+  OLLAMA_HOST: z.preprocess(blankEnvToUndefined, z.url().default("http://127.0.0.1:11434")),
   LLM_MODEL: z.string().trim().min(1),
-  EMBED_MODEL: z.string().trim().min(1),
+  EMBED_MODEL: z.preprocess(blankEnvToUndefined, z.string().trim().min(1).default("nomic-embed-text")),
 });
 
 export const llmOptionsSchema = z.object({
   numPredict: z.number().int().positive().optional(),
   timeoutMs: z.number().int().positive().optional(),
 });
+
+export const embedOptionsSchema = z.object({
+  timeoutMs: z.number().int().positive().optional(),
+});
+
+/** Ollama embed output: one finite 768-dim vector per input. */
+export const embeddingsSchema = z.array(z.array(z.number()).length(EMBED_DIM));
 
 export const applicationStatusSchema = z.enum([
   "WISHLIST",
@@ -97,5 +104,31 @@ export const applicationIdSchema = z.cuid();
 
 export type ApplicationFormState = {
   errors?: Partial<Record<keyof ApplicationInput, string[]>>;
+  message?: string;
+};
+
+export const documentTypeSchema = z.enum(["CV", "NOTE"]);
+
+export type DocumentType = z.infer<typeof documentTypeSchema>;
+
+export const DOCUMENT_TITLE_MAX_CHARS = 200;
+export const DOCUMENT_CONTENT_MAX_CHARS = 50_000;
+
+export const documentInputSchema = z.object({
+  title: z.string().trim().min(1, "Title is required").max(DOCUMENT_TITLE_MAX_CHARS, "Title is too long"),
+  content: z
+    .string()
+    .trim()
+    .min(1, "Content is required")
+    .max(DOCUMENT_CONTENT_MAX_CHARS, "Content is too long"),
+  type: documentTypeSchema.default("NOTE"),
+});
+
+export type DocumentInput = z.infer<typeof documentInputSchema>;
+
+export const documentIdSchema = z.cuid();
+
+export type DocumentFormState = {
+  errors?: Partial<Record<keyof DocumentInput, string[]>>;
   message?: string;
 };

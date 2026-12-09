@@ -25,6 +25,10 @@ describe("getAiConfig", () => {
     expect(config.host).toBe("http://127.0.0.1:11434");
   });
 
+  it.each([undefined, "", "  "])("defaults EMBED_MODEL to nomic-embed-text when it is %j", (value) => {
+    expect(getAiConfig({ LLM_MODEL: "m", EMBED_MODEL: value }).embedModel).toBe("nomic-embed-text");
+  });
+
   it("throws when LLM_MODEL is missing", () => {
     expect(() => getAiConfig({ EMBED_MODEL: "e" })).toThrow(/LLM_MODEL/);
   });

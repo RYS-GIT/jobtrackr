@@ -13,6 +13,9 @@ export function Nav() {
         <Link href="/applications" className="hover:underline">
           Applications
         </Link>
+        <Link href="/documents" className="hover:underline">
+          Documents
+        </Link>
       </div>
     </nav>
   );

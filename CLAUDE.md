@@ -12,6 +12,7 @@ Hard rule: the project must stay free. No paid APIs, SDKs, services or hosting.
 - Unit tests: `npm run test` (Vitest) — single file: `npx vitest run path/to/file`
 - E2E: `npm run test:e2e` (Playwright, chromium; starts `npm run dev` itself; first time: `npx playwright install chromium`)
 - RAG eval: `npm run eval:rag` (needs Ollama running)
+- RAG backfill: `npm run rag:reindex` re-ingests all applications and documents (unchanged chunks are not re-embedded; needs Ollama)
 
 ## Structure
 - `src/app/` routes and pages; server actions in `src/app/**/actions.ts`

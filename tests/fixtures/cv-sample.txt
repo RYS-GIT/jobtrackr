@@ -1,0 +1,49 @@
+Alex Perera
+Software Engineer
+Colombo, Sri Lanka | alex.perera@example.com | github.com/alexperera-demo
+
+PROFILE
+
+Software engineer with 3 years of experience building web applications with React, TypeScript and Node.js. Comfortable across the stack, from REST APIs and PostgreSQL to responsive front ends. Recently focused on AI features: integrating LLMs, structured outputs and retrieval-augmented generation. Looking for a mid-level full-stack or frontend role.
+
+SKILLS
+
+Frontend: React, Next.js (App Router), TypeScript, JavaScript, Tailwind CSS, HTML, CSS
+Backend: Node.js, Express, REST APIs, C# and .NET basics, Prisma
+Databases: PostgreSQL, pgvector, MongoDB basics
+AI: Ollama, local LLMs, embeddings, RAG, prompt design, prompt-injection mitigation
+Testing and DevOps: Vitest, Jest, Playwright basics, Docker, GitHub Actions, Git
+Cloud: AWS basics (EC2, S3), no production Kubernetes experience
+
+EXPERIENCE
+
+Software Engineer, Northwind Digital (fictional), Colombo
+June 2024 - present
+- Built and maintained React and TypeScript dashboards used by about 2,000 internal users.
+- Designed Node.js REST APIs backed by PostgreSQL, cutting average response time by 35% through query indexing.
+- Investigated and resolved production issues for enterprise customers, writing root-cause reports and fixes.
+- Introduced component tests with Vitest, raising coverage on the main app from 20% to 60%.
+
+Associate Software Engineer, Bluepeak Systems (fictional), Colombo
+January 2023 - May 2024
+- Developed features for a customer-support chatbot platform using Node.js and a .NET backend.
+- Built reusable React components for a design system shared by three product teams.
+- Automated build and test steps with GitHub Actions, reducing release time from a day to under an hour.
+
+PROJECTS
+
+JobTrackr - AI-assisted job application tracker
+Next.js, TypeScript, Prisma, PostgreSQL with pgvector, Ollama
+- Parses pasted job descriptions into structured data with a local LLM, with layered prompt-injection defences.
+- Retrieval-augmented chat over my CV, job descriptions and notes, with cited sources and an evaluation set.
+- Built with Claude Code using CLAUDE.md, custom skills, subagents and hooks.
+
+EDUCATION
+
+BEng (Hons) Software Engineering, Second Upper Class
+Lakeside Institute of Technology (fictional), 2019 - 2022
+
+STRENGTHS AND GAPS
+
+Strengths: React and TypeScript, debugging production issues, clear written communication.
+Areas I am developing: Kubernetes, large-scale system design, Go.
