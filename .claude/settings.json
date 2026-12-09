@@ -17,7 +17,9 @@
       "Bash(git branch --show-current)",
       "Bash(git branch --list:*)",
       "Bash(docker compose ps)",
-      "Bash(ollama list)"
+      "Bash(ollama list)",
+      "Bash(git ls-files:*)",
+      "Bash(git fetch origin)"
     ],
     "deny": [
       "Read(./.env)",

@@ -6,7 +6,7 @@ allowed-tools: Bash(git diff *) Bash(git log *) Bash(npm run *)
 ---
 
 ## Changes on this branch
-!`git diff main...HEAD --stat`
+!`git diff --merge-base origin/main --stat`
 
 ## Checklist
 1. Run lint, typecheck, unit tests. Report pass/fail only, not full output.
