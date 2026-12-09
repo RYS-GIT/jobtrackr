@@ -8,14 +8,28 @@ export const applicationStatusSchema = z.enum([
   "REJECTED",
 ]);
 
+export type ApplicationStatus = z.infer<typeof applicationStatusSchema>;
+
+// Empty form inputs arrive as "" — treat blank strings as "not provided".
+function blankToUndefined(value: unknown): unknown {
+  return typeof value === "string" && value.trim() === "" ? undefined : value;
+}
+
 export const applicationInputSchema = z.object({
   company: z.string().trim().min(1, "Company is required"),
   role: z.string().trim().min(1, "Role is required"),
-  url: z.url().optional(),
-  appliedOn: z.coerce.date().optional(),
+  url: z.preprocess(blankToUndefined, z.url("Enter a valid URL").optional()),
+  appliedOn: z.preprocess(blankToUndefined, z.coerce.date("Enter a valid date").optional()),
   status: applicationStatusSchema.default("APPLIED"),
-  jdText: z.string().trim().optional(),
-  notes: z.string().trim().optional(),
+  jdText: z.preprocess(blankToUndefined, z.string().trim().optional()),
+  notes: z.preprocess(blankToUndefined, z.string().trim().optional()),
 });
 
 export type ApplicationInput = z.infer<typeof applicationInputSchema>;
+
+export const applicationIdSchema = z.cuid();
+
+export type ApplicationFormState = {
+  errors?: Partial<Record<keyof ApplicationInput, string[]>>;
+  message?: string;
+};
