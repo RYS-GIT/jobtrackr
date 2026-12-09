@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "postinstall": "prisma generate",
     "db:seed": "prisma db seed",
-    "ai:smoke": "tsx --conditions=react-server scripts/ai-smoke.ts"
+    "ai:smoke": "tsx --conditions=react-server scripts/ai-smoke.ts",
+    "rag:reindex": "tsx --conditions=react-server scripts/rag-reindex.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

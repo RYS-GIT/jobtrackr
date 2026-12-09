@@ -10,6 +10,13 @@ export class LlmUnavailableError extends Error {
   }
 }
 
+export class EmbeddingShapeError extends Error {
+  constructor(model: string, issues: string) {
+    super(`Embedding model "${model}" returned an unexpected shape: ${issues}`);
+    this.name = "EmbeddingShapeError";
+  }
+}
+
 // Never log or show `raw` to users: prompts contain resume/JD text. It is truncated for that reason.
 export class LlmJsonError extends Error {
   readonly raw: string;

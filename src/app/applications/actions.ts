@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { parseJobDescription } from "@/lib/ai/jd-parser";
 import { db } from "@/lib/db";
+import { APPLICATION_SOURCE_TYPES, deleteSourceChunks, ingestApplication } from "@/lib/rag/ingest";
 import {
   applicationIdSchema,
   applicationInputSchema,
@@ -23,7 +25,9 @@ export async function createApplication(
     return { errors: z.flattenError(parsed.error).fieldErrors };
   }
 
-  await db.application.create({ data: parsed.data });
+  const { id } = await db.application.create({ data: parsed.data, select: { id: true } });
+  // Runs after the response; reads the row itself and never throws.
+  after(() => ingestApplication(id));
 
   revalidatePath(LIST_PATH);
   redirect(LIST_PATH);
@@ -61,6 +65,7 @@ export async function updateApplication(
   if (count === 0) {
     return { message: "Application not found" };
   }
+  after(() => ingestApplication(parsedId.data));
 
   revalidatePath(LIST_PATH);
   redirect(LIST_PATH);
@@ -76,7 +81,13 @@ export async function deleteApplication(id: string): Promise<void> {
     return;
   }
 
-  await db.application.deleteMany({ where: { id: parsedId.data } });
+  // Row first, then the chunks under the source lock; both commit together. An ingest that holds the
+  // lock first is waited out and its chunks are deleted right after; one that runs later sees the row
+  // gone and skips. Either way no chunks are left behind.
+  await db.$transaction(async (tx) => {
+    await tx.application.deleteMany({ where: { id: parsedId.data } });
+    await deleteSourceChunks(tx, APPLICATION_SOURCE_TYPES, parsedId.data);
+  });
 
   revalidatePath(LIST_PATH);
 }

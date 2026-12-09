@@ -30,3 +30,39 @@ model Application {
   createdAt DateTime          @default(now())
   updatedAt DateTime          @updatedAt
 }
+
+enum DocumentType {
+  CV
+  NOTE
+}
+
+model Document {
+  id        String       @id @default(cuid())
+  title     String
+  content   String       @db.Text
+  type      DocumentType @default(NOTE)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+enum ChunkSourceType {
+  APPLICATION_JD
+  APPLICATION_NOTES
+  DOCUMENT
+}
+
+// Polymorphic sourceId (Application or Document): no FK, chunks are deleted in code.
+// No ANN index yet: exact search is fine at this size.
+model Chunk {
+  id          String                      @id @default(cuid())
+  sourceType  ChunkSourceType
+  sourceId    String
+  chunkIndex  Int
+  content     String                      @db.Text
+  contentHash String
+  embedding   Unsupported("vector(768)")
+  createdAt   DateTime                    @default(now())
+
+  @@unique([sourceType, sourceId, chunkIndex])
+  @@index([sourceType, sourceId])
+}

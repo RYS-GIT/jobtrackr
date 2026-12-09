@@ -4,6 +4,7 @@ import { Ollama, type GenerateRequest, type GenerateResponse } from "ollama";
 import { z } from "zod";
 import { llmOptionsSchema } from "@/lib/schemas";
 import { getAiConfig } from "./config";
+import { withDeadline } from "./deadline";
 import { DEFAULT_NUM_PREDICT, DEFAULT_TIMEOUT_MS, MAX_ATTEMPTS } from "./defaults";
 import { LlmJsonError, LlmUnavailableError } from "./errors";
 
@@ -24,18 +25,10 @@ async function generate(
   deadline: number,
   totalMs: number,
 ): Promise<GenerateResponse> {
-  const client = getClient();
-  const remaining = deadline - Date.now();
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`timed out after ${totalMs}ms`)), Math.max(remaining, 0));
-  });
   try {
-    return await Promise.race([client.generate(request), timeout]);
+    return await withDeadline(getClient().generate(request), deadline, totalMs);
   } catch (err) {
     throw new LlmUnavailableError(request.model, err);
-  } finally {
-    clearTimeout(timer);
   }
 }
 
