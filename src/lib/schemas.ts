@@ -27,6 +27,17 @@ export const applicationInputSchema = z.object({
 
 export type ApplicationInput = z.infer<typeof applicationInputSchema>;
 
+// List filters come from the URL. Invalid values are dropped (catch → undefined)
+// so a bad link shows the unfiltered list instead of an error.
+export const applicationFiltersSchema = z.object({
+  status: applicationStatusSchema.optional().catch(undefined),
+  q: z
+    .preprocess(blankToUndefined, z.string().trim().max(100).optional())
+    .catch(undefined),
+});
+
+export type ApplicationFilters = z.infer<typeof applicationFiltersSchema>;
+
 export const applicationIdSchema = z.cuid();
 
 export type ApplicationFormState = {
