@@ -1,5 +1,81 @@
 import { describe, expect, it } from "vitest";
-import { applicationFiltersSchema, applicationIdSchema, applicationInputSchema } from "./schemas";
+import {
+  applicationFiltersSchema,
+  applicationIdSchema,
+  applicationInputSchema,
+  JD_PARSED_MAX_CHARS,
+  jdParsedSchema,
+  jdTextInputSchema,
+} from "./schemas";
+
+const parsedJd = {
+  company: "Acme",
+  role: "Dev",
+  location: null,
+  seniority: null,
+  requiredSkills: ["TypeScript"],
+  niceToHaveSkills: [],
+};
+
+describe("jdParsedSchema", () => {
+  it("accepts nulls and empty arrays", () => {
+    expect(jdParsedSchema.parse(parsedJd)).toEqual(parsedJd);
+  });
+
+  it("trims strings", () => {
+    const parsed = jdParsedSchema.parse({ ...parsedJd, company: "  Acme  " });
+    expect(parsed.company).toBe("Acme");
+  });
+
+  it("rejects wrong types", () => {
+    expect(jdParsedSchema.safeParse({ ...parsedJd, requiredSkills: "TS" }).success).toBe(false);
+    expect(jdParsedSchema.safeParse({ ...parsedJd, company: 5 }).success).toBe(false);
+  });
+
+  it("caps the number and length of skills", () => {
+    const many = Array.from({ length: 26 }, (_, i) => `skill${i}`);
+    expect(jdParsedSchema.safeParse({ ...parsedJd, requiredSkills: many }).success).toBe(false);
+    expect(
+      jdParsedSchema.safeParse({ ...parsedJd, niceToHaveSkills: ["x".repeat(81)] }).success,
+    ).toBe(false);
+  });
+});
+
+describe("jdTextInputSchema", () => {
+  it("rejects very short and very long text", () => {
+    expect(jdTextInputSchema.safeParse("too short").success).toBe(false);
+    expect(jdTextInputSchema.safeParse("x".repeat(20_001)).success).toBe(false);
+  });
+
+  it("accepts a normal JD", () => {
+    expect(jdTextInputSchema.safeParse("We are hiring a backend developer.").success).toBe(true);
+  });
+});
+
+describe("applicationInputSchema.jdParsed", () => {
+  const base = { company: "Acme", role: "Dev" };
+
+  it("parses a valid JSON string", () => {
+    const parsed = applicationInputSchema.parse({ ...base, jdParsed: JSON.stringify(parsedJd) });
+    expect(parsed.jdParsed).toEqual(parsedJd);
+  });
+
+  it("treats blank as not provided", () => {
+    expect(applicationInputSchema.parse({ ...base, jdParsed: "" }).jdParsed).toBeUndefined();
+  });
+
+  it("rejects oversized JSON before parsing", () => {
+    const big = JSON.stringify({ ...parsedJd, company: "x".repeat(JD_PARSED_MAX_CHARS) });
+    expect(applicationInputSchema.safeParse({ ...base, jdParsed: big }).success).toBe(false);
+  });
+
+  it("rejects malformed JSON and wrong shapes", () => {
+    expect(applicationInputSchema.safeParse({ ...base, jdParsed: "{nope" }).success).toBe(false);
+    expect(
+      applicationInputSchema.safeParse({ ...base, jdParsed: JSON.stringify({ company: 1 }) }).success,
+    ).toBe(false);
+  });
+});
 
 describe("applicationInputSchema", () => {
   it("accepts valid input and defaults status", () => {

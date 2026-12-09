@@ -20,27 +20,48 @@ export type ApplicationFormValues = {
 
 type ApplicationFormProps = {
   action: (prev: ApplicationFormState, formData: FormData) => Promise<ApplicationFormState>;
-  defaultValues?: ApplicationFormValues;
+  defaultValues?: Partial<ApplicationFormValues>;
+  /** Extra values submitted as hidden inputs (validated server-side like any other field). */
+  hiddenFields?: Record<string, string>;
+  /** Fields pre-filled by the AI; they get an "AI-suggested" hint next to their label. */
+  aiSuggested?: ReadonlyArray<keyof ApplicationFormValues>;
   submitLabel: string;
 };
 
 const inputClass =
   "w-full rounded-md border border-zinc-300 bg-transparent px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700";
 
+export const AI_SUGGESTED_LABEL = "AI-suggested, check before saving";
+
+function AiHint({ show }: { show: boolean }) {
+  if (!show) return null;
+  return <span className="ml-2 text-xs font-normal text-amber-700 dark:text-amber-400">{AI_SUGGESTED_LABEL}</span>;
+}
+
 function FieldError({ messages }: { messages?: string[] }) {
   if (!messages?.length) return null;
   return <p className="mt-1 text-sm text-red-600">{messages[0]}</p>;
 }
 
-export function ApplicationForm({ action, defaultValues, submitLabel }: ApplicationFormProps) {
+export function ApplicationForm({
+  action,
+  defaultValues,
+  hiddenFields,
+  aiSuggested = [],
+  submitLabel,
+}: ApplicationFormProps) {
   const [state, formAction, pending] = useActionState(action, {});
   const errors = state.errors ?? {};
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
+      {Object.entries(hiddenFields ?? {}).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-medium">
           Company
+          <AiHint show={aiSuggested.includes("company")} />
           <input
             name="company"
             required
@@ -51,6 +72,7 @@ export function ApplicationForm({ action, defaultValues, submitLabel }: Applicat
         </label>
         <label className="block text-sm font-medium">
           Role
+          <AiHint show={aiSuggested.includes("role")} />
           <input
             name="role"
             required
