@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildChunkHeader, chunkText, withHeader } from "./chunk";
+import {
+  buildChunkHeader,
+  chunkText,
+  DEFAULT_CHUNK_MAX_WORDS,
+  DEFAULT_CHUNK_OVERLAP_WORDS,
+  withHeader,
+} from "./chunk";
 
 const words = (s: string): string[] => s.split(/\s+/).filter(Boolean);
 
@@ -56,10 +62,12 @@ describe("chunkText", () => {
     expect(chunks[0]).toBe(sentence);
   });
 
-  it("uses about 400 words with 50 overlap by default", () => {
+  it("uses 250 words with 40 overlap by default", () => {
+    expect(DEFAULT_CHUNK_MAX_WORDS).toBe(250);
+    expect(DEFAULT_CHUNK_OVERLAP_WORDS).toBe(40);
     const chunks = chunkText(para("x", 1200));
-    expect(words(chunks[0] ?? "")).toHaveLength(400);
-    expect(words(chunks[1] ?? "").slice(0, 50)).toEqual(words(chunks[0] ?? "").slice(-50));
+    expect(words(chunks[0] ?? "")).toHaveLength(250);
+    expect(words(chunks[1] ?? "").slice(0, 40)).toEqual(words(chunks[0] ?? "").slice(-40));
   });
 
   it("loses and duplicates no words, and is deterministic", () => {

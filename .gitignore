@@ -50,3 +50,6 @@ CLAUDE.local.md
 
 # prisma generated client
 /src/generated/
+
+# RAG eval results (answers contain document text)
+/evals/results/

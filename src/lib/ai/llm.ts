@@ -40,7 +40,13 @@ export async function complete(prompt: string, rawOpts: LlmOptions = {}): Promis
       model: getAiConfig().llmModel,
       prompt,
       stream: false,
-      options: { num_predict: opts.numPredict ?? DEFAULT_NUM_PREDICT },
+      options: {
+        num_predict: opts.numPredict ?? DEFAULT_NUM_PREDICT,
+        ...(opts.temperature !== undefined ? { temperature: opts.temperature } : {}),
+        // Ollama silently drops the start of a prompt longer than its context window.
+        ...(opts.numCtx !== undefined ? { num_ctx: opts.numCtx } : {}),
+        ...(opts.seed !== undefined ? { seed: opts.seed } : {}),
+      },
     },
     Date.now() + totalMs,
     totalMs,

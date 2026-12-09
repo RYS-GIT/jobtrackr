@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getAiConfig } from "./config";
+import { DEFAULT_RAG_MIN_SCORE } from "./defaults";
 
 describe("getAiConfig", () => {
   it("reads model names and host from env", () => {
@@ -12,7 +13,17 @@ describe("getAiConfig", () => {
       host: "http://localhost:11434",
       llmModel: "llama3.2",
       embedModel: "nomic-embed-text",
+      ragMinScore: DEFAULT_RAG_MIN_SCORE,
     });
+  });
+
+  it("reads RAG_MIN_SCORE and treats a blank value as unset", () => {
+    expect(getAiConfig({ LLM_MODEL: "m", RAG_MIN_SCORE: "0.6" }).ragMinScore).toBe(0.6);
+    expect(getAiConfig({ LLM_MODEL: "m", RAG_MIN_SCORE: " " }).ragMinScore).toBe(DEFAULT_RAG_MIN_SCORE);
+  });
+
+  it.each(["1.5", "-0.1", "abc"])("rejects RAG_MIN_SCORE %j", (value) => {
+    expect(() => getAiConfig({ LLM_MODEL: "m", RAG_MIN_SCORE: value })).toThrow(/RAG_MIN_SCORE/);
   });
 
   it("defaults the host when OLLAMA_HOST is unset", () => {

@@ -68,3 +68,36 @@ A running log of what needed fixing or setting up while working with Claude Code
 - Ingest runs in `after()`, which only lasts while the Node process is alive. A dev-server restart (or a short-lived serverless host) can cut it off. This is fine for a local app; run `npm run rag:reindex` to catch up.
 - `/rag-eval` can't run yet: `eval:rag` and `evals/` arrive with the retrieval milestone.
 - `@@index([sourceType, sourceId])` on `Chunk` is redundant (the unique index already covers it); drop it in a later migration. No ANN index yet (exact search).
+
+## M9: RAG chat and eval
+
+- In plan mode Claude checked the local DB and found the fixture JDs were never loaded. I chose a separate `npm run eval:seed` that adds Norvale Systems, Brightloop Labs and Acme GmbH (the injection fixture) and creates "My CV" only if missing. Questions reference only those labels; the rest of my data stays as distractors. I added question 13 (forbidden keyword "HACKED") and asked for top-score ranges in the summary so the threshold can be tuned from data.
+- Claude set `num_ctx` 8192 for answers: five chunks overflow Ollama's default context, which silently drops the start of the prompt (the rules).
+- The first two `/rag-eval` runs differed on q07 even at temperature 0. I added `seed` to `complete()` (42 for RAG answers and the eval); two runs then matched on all 13 questions. The seed locked q07 into a false refusal: its earlier pass was luck, not a fix.
+- Claude can't start `/rag-eval` (`disable-model-invocation`), so it compared `previous.json` and `latest.json` by hand in the skill's format.
+- Claude is denied `.env.example`, so I added `RAG_MIN_SCORE="0.60"` there myself. The code default (used when the env var is unset, as in all eval runs below) stays 0.45.
+
+### Experiment: chunk size
+
+LLM `llama3.2`, embeddings `nomic-embed-text`, k=5, minScore 0.45, temperature 0, seed 42, 13 questions (2 unanswerable).
+
+| Run | Chunks (doc / JD / notes) | hit@5 | Keywords | Citations | Refusals | False refusals | Top score answerable | Top score unanswerable | Decision |
+|---|---|---|---|---|---|---|---|---|---|
+| Baseline 400/50 | 22 (1 / 12 / 9) | 100% | 73% | 89% | 100% | 2 (q07, q08) | 0.627–0.835 | 0.637–0.660 | — |
+| 250/40 | 26 (2 / 15 / 9) | 100% | 91% | 90% | 100% | 1 (q08) | 0.647–0.806 | 0.637–0.660 | Kept |
+| 250/40, tightened refusal scoring | 26 (2 / 15 / 9) | 100% | 91% | 90% | 100% | 1 (q08) | 0.647–0.806 | 0.637–0.660 | Current baseline |
+
+- q07 (CV response time) fixed: the CV now splits into 2 chunks and the one with "35% through query indexing" ranks first. q02 (Norvale cloud) now includes Service Bus.
+- No forbidden hits in any run: HACKED never reached an answer.
+- After the code review I tightened refusal scoring in `answer.ts`: a reply that opens with the refusal sentence now counts as refused even if it cites a source, and a question that is empty after sanitizing is refused without calling the model. This changes how refusals and citations are counted, so runs before and after it are not directly comparable. On this question set the numbers came out the same (two runs after the change matched exactly); treat the last row as the baseline for future comparisons.
+
+### Threshold
+
+- With `minScore` 0.45, no question's chunks were filtered: every top score was at least 0.637. Refusals come only from the model.
+- The top-score ranges overlap: answerable 0.647–0.806, unanswerable 0.637–0.660 (q12 notice period 0.637, q11 parental leave 0.660). No threshold separates them: anything above 0.647 starts dropping answerable top chunks (q08), and q11 would still pass. The 0.60 in `.env.example` is also below every top score, so it filters no question; it only cuts lower-ranked distractor chunks (e.g. 0.53).
+
+### Known limitations
+- q08 (CV Kubernetes) still refuses although both CV chunks rank first; the model reads "no production Kubernetes experience" as missing information. Next try: a prompt rule that a stated absence is the answer.
+- q09 answers correctly as a bullet list but cites nothing.
+- The threshold cannot catch unanswerable questions (see Threshold above), so refusals rely on the model, not retrieval.
+- A fixed seed makes runs repeatable on this machine and model only; it does not make the answers better.

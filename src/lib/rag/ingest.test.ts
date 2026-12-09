@@ -81,14 +81,18 @@ vi.mock("@/lib/ai/config", () => ({
 
 import { embed } from "@/lib/ai/embeddings";
 import { mockEmbeddings } from "@/lib/ai/__mocks__/embeddings";
+import { DEFAULT_CHUNK_MAX_WORDS, DEFAULT_CHUNK_OVERLAP_WORDS } from "./chunk";
 import { ingestApplication, ingestDocument, ingestSource, syncApplication, syncDocument } from "./ingest";
 
 const APP_ID = "app1";
 const DOC_ID = "doc1";
 const HEADER = "Document: CV | Type: CV";
 const words = (tag: string, n: number): string => Array.from({ length: n }, (_, i) => `${tag}${i}`).join(" ");
-// Three paragraphs that each fill one 400-word chunk on their own (no overlap would fit alongside).
-const LONG = [words("a", 390), words("b", 340), words("c", 340)].join("\n\n");
+// Three paragraphs that each fill one default-size chunk: the second fits after the first's overlap,
+// the third does not fit next to the second. Derived from the defaults so it stays at three chunks.
+const MAX = DEFAULT_CHUNK_MAX_WORDS;
+const OVERLAP = DEFAULT_CHUNK_OVERLAP_WORDS;
+const LONG = [words("a", MAX - 10), words("b", MAX - OVERLAP - 10), words("c", MAX - OVERLAP - 10)].join("\n\n");
 
 const chunksOf = (sourceId: string, sourceType?: string): ChunkRow[] =>
   fake.state.chunks

@@ -1,17 +1,23 @@
 import { z } from "zod";
-import { EMBED_DIM } from "@/lib/ai/defaults";
+import { DEFAULT_RAG_MIN_SCORE, EMBED_DIM } from "@/lib/ai/defaults";
 
 const blankEnvToUndefined = (v: unknown): unknown => (typeof v === "string" && v.trim() === "" ? undefined : v);
+
+const scoreSchema = z.number().min(0).max(1);
 
 export const aiEnvSchema = z.object({
   OLLAMA_HOST: z.preprocess(blankEnvToUndefined, z.url().default("http://127.0.0.1:11434")),
   LLM_MODEL: z.string().trim().min(1),
   EMBED_MODEL: z.preprocess(blankEnvToUndefined, z.string().trim().min(1).default("nomic-embed-text")),
+  RAG_MIN_SCORE: z.preprocess(blankEnvToUndefined, z.coerce.number().pipe(scoreSchema).default(DEFAULT_RAG_MIN_SCORE)),
 });
 
 export const llmOptionsSchema = z.object({
   numPredict: z.number().int().positive().optional(),
   timeoutMs: z.number().int().positive().optional(),
+  temperature: z.number().min(0).max(2).optional(),
+  numCtx: z.number().int().positive().optional(),
+  seed: z.number().int().optional(),
 });
 
 export const embedOptionsSchema = z.object({
@@ -132,3 +138,50 @@ export type DocumentFormState = {
   errors?: Partial<Record<keyof DocumentInput, string[]>>;
   message?: string;
 };
+
+export const chunkSourceTypeSchema = z.enum(["APPLICATION_JD", "APPLICATION_NOTES", "DOCUMENT"]);
+
+export const ASK_QUESTION_MIN_CHARS = 3;
+export const ASK_QUESTION_MAX_CHARS = 1000;
+
+/** A question typed on /ask. */
+export const askQuestionSchema = z
+  .string()
+  .trim()
+  .min(ASK_QUESTION_MIN_CHARS, "Ask a longer question")
+  .max(ASK_QUESTION_MAX_CHARS, "Question is too long");
+
+export const RETRIEVE_MAX_K = 20;
+
+export const retrieveOptionsSchema = z.object({
+  k: z.number().int().min(1).max(RETRIEVE_MAX_K).default(5),
+  sourceTypes: z.array(chunkSourceTypeSchema).min(1).optional(),
+  /** Overrides RAG_MIN_SCORE; 0 keeps every result. */
+  minScore: scoreSchema.optional(),
+});
+
+export type RetrieveOptions = z.input<typeof retrieveOptionsSchema>;
+
+/** One keyword group: a word, or a list of accepted alternatives. */
+const keywordSchema = z.union([z.string().trim().min(1), z.array(z.string().trim().min(1)).min(1)]);
+
+export const evalQuestionSchema = z
+  .object({
+    id: z.string().trim().min(1),
+    question: z.string().trim().min(1),
+    answerable: z.boolean(),
+    expectedSources: z.array(z.object({ kind: z.enum(["application", "document"]), name: z.string().trim().min(1) })),
+    keywords: z.array(keywordSchema).default([]),
+    forbiddenKeywords: z.array(z.string().trim().min(1)).default([]),
+  })
+  .refine((q) => !q.answerable || q.expectedSources.length > 0, {
+    message: "answerable questions need at least one expected source",
+    path: ["expectedSources"],
+  });
+
+export type EvalQuestion = z.infer<typeof evalQuestionSchema>;
+
+export const evalQuestionsFileSchema = z
+  .array(evalQuestionSchema)
+  .min(1)
+  .refine((qs) => new Set(qs.map((q) => q.id)).size === qs.length, { message: "question ids must be unique" });
