@@ -50,6 +50,19 @@ describe("complete", () => {
     await complete("hi", { numPredict: 42 });
     expect(generate.mock.calls[0]?.[0].options?.num_predict).toBe(42);
   });
+
+  it("passes temperature, num_ctx and seed only when given", async () => {
+    generate.mockResolvedValue({ response: "ok" });
+    await complete("hi");
+    await complete("hi", { temperature: 0, numCtx: 8192, seed: 42 });
+    expect(generate.mock.calls[0]?.[0].options).toEqual({ num_predict: DEFAULT_NUM_PREDICT });
+    expect(generate.mock.calls[1]?.[0].options).toMatchObject({ temperature: 0, num_ctx: 8192, seed: 42 });
+  });
+
+  it("rejects a non-integer seed", async () => {
+    await expect(complete("hi", { seed: 1.5 })).rejects.toThrow();
+    expect(generate).not.toHaveBeenCalled();
+  });
 });
 
 describe("completeJson", () => {

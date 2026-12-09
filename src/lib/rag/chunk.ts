@@ -1,7 +1,7 @@
 export type ChunkOptions = { maxWords?: number; overlapWords?: number };
 
-export const DEFAULT_CHUNK_MAX_WORDS = 400;
-export const DEFAULT_CHUNK_OVERLAP_WORDS = 50;
+export const DEFAULT_CHUNK_MAX_WORDS = 250;
+export const DEFAULT_CHUNK_OVERLAP_WORDS = 40;
 
 // Pasted CVs often have no blank lines, so bullets and headings also start a new paragraph.
 const BULLET_LINE = /^(?:[-*]\s|•)/;
