@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applicationIdSchema, applicationInputSchema } from "./schemas";
+import { applicationFiltersSchema, applicationIdSchema, applicationInputSchema } from "./schemas";
 
 describe("applicationInputSchema", () => {
   it("accepts valid input and defaults status", () => {
@@ -84,6 +84,33 @@ describe("applicationInputSchema", () => {
     formData.set("$ACTION_ID_abc", "");
     const parsed = applicationInputSchema.parse(Object.fromEntries(formData));
     expect(parsed).toEqual({ company: "Acme", role: "Dev", status: "INTERVIEW" });
+  });
+});
+
+describe("applicationFiltersSchema", () => {
+  it("accepts a valid status and a trimmed search", () => {
+    expect(applicationFiltersSchema.parse({ status: "OFFER", q: "  acme " })).toEqual({
+      status: "OFFER",
+      q: "acme",
+    });
+  });
+
+  it("drops an unknown status instead of failing", () => {
+    expect(applicationFiltersSchema.parse({ status: "bogus" })).toEqual({});
+  });
+
+  it("drops a blank search", () => {
+    expect(applicationFiltersSchema.parse({ q: "   " })).toEqual({});
+  });
+
+  it("drops a search over 100 characters", () => {
+    expect(applicationFiltersSchema.parse({ q: "a".repeat(101) })).toEqual({});
+  });
+
+  it("drops repeated query params (arrays)", () => {
+    expect(applicationFiltersSchema.parse({ status: ["APPLIED", "OFFER"], q: ["a", "b"] })).toEqual(
+      {},
+    );
   });
 });
 
