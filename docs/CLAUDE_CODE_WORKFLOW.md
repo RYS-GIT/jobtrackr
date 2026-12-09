@@ -23,3 +23,16 @@ A running log of what needed fixing or setting up while working with Claude Code
 ### Known limitations
 - Dates are compared as UTC calendar days, matching how `appliedOn` is stored. Near midnight, the "Follow up" flag and the "Applied in last 7 days" count can be a day off from local time.
 - E2E tests for filtering and the dashboard are deferred.
+
+## M5: LLM client
+
+- I rejected the first `/new-feature` plan at the approval step, then approved it with manual edit approval, so every file edit was confirmed by hand. I also switched the model to Sonnet for this milestone.
+- `.env.example` is blocked for Claude by a deny rule, so I added `OLLAMA_HOST` there myself. The `ship-pr` rule "never stage `.env*`" also matched `.env.example`, so I updated the skill to allow it (the file holds no secrets).
+- First `code-reviewer` run found four real problems, all fixed: the retry re-sent an identical prompt at temperature 0; truncation (`done_reason`) was not detected; Ollama errors had no wrapper or timeout; `LlmJsonError` kept the full model output, which can contain resume and JD text. One finding was wrong: it called `?? ""` on `res.response` unnecessary, but `tsc` fails without it.
+- I then asked for a 90s timeout, option validation and mock improvements after that review. A second review found two mock bugs that lint, tsc and tests had not caught: the mock did not re-export `LlmJsonError` and `LlmUnavailableError`, so `instanceof` would break under `vi.mock`, and call history leaked between tests. Fixed by moving the errors and constants into `errors.ts` and `defaults.ts`. Lesson: re-review after changes made post-review, not only before the first commit.
+- After merging I ran `npm run ai:smoke` against a local `llama3.2`: `complete` returned in about 4.2s (includes model load) and `completeJson` in about 0.6s with `{ greeting: 'Hello, World!' }`, so the JSON `format` path works against the real model.
+- Claude first ran the four `ship-pr` checks in a zsh `for` loop with unquoted commands; all four reported "command not found" (word splitting, not real failures). They were re-run individually.
+
+### Known limitations
+- `ollama-js` cannot cancel a non-streaming request, so after a timeout (`Promise.race`) the underlying request keeps running in the background. The caller gets `LlmUnavailableError` on time, but the call is not aborted.
+- `complete()` returns truncated text silently when `num_predict` is hit (intentional); only `completeJson` reports truncation.
