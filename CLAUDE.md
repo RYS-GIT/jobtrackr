@@ -31,7 +31,7 @@ Hard rule: the project must stay free. No paid APIs, SDKs, services or hosting.
 - Never add a dependency or service that costs money; ask first if unsure
 - Tests and CI never call a model: mock `llm.ts` and `embeddings.ts`
 - Keep prompts short; cap output with num_predict
-- Run lint, typecheck and tests before saying "done"; run the RAG eval after changing prompts, chunking or models
+- Run lint, typecheck and tests before saying "done"; after changing RAG prompts, chunking, embeddings or models, remind me to run /rag-eval
 - Never read or edit `.env`; never commit secrets
 - Conventional Commit messages (feat:, fix:, test:)
 - Never run git commit directly. If I ask to commit, tell me to run /ship-pr.

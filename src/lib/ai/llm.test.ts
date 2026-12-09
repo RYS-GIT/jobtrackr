@@ -6,6 +6,9 @@ type GenerateFn = (req: GenerateRequest & { stream: false }) => Promise<Partial<
 
 const generate = vi.fn<GenerateFn>();
 
+// "server-only" throws outside a React Server Components build.
+vi.mock("server-only", () => ({}));
+
 vi.mock("ollama", () => ({
   Ollama: class {
     generate = generate;

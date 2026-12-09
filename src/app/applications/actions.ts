@@ -3,11 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { parseJobDescription } from "@/lib/ai/jd-parser";
 import { db } from "@/lib/db";
 import {
   applicationIdSchema,
   applicationInputSchema,
   type ApplicationFormState,
+  type JdParseResult,
 } from "@/lib/schemas";
 
 const LIST_PATH = "/applications";
@@ -41,12 +43,15 @@ export async function updateApplication(
     return { errors: z.flattenError(parsed.error).fieldErrors };
   }
 
-  const { url, appliedOn, jdText, notes, ...required } = parsed.data;
+  // jdParsed is only set on create; edits never touch it.
+  const { company, role, status, url, appliedOn, jdText, notes } = parsed.data;
   const { count } = await db.application.updateMany({
     where: { id: parsedId.data },
     // null clears a field the user emptied; undefined would leave it unchanged.
     data: {
-      ...required,
+      company,
+      role,
+      status,
       url: url ?? null,
       jdText: jdText ?? null,
       notes: notes ?? null,
@@ -59,6 +64,10 @@ export async function updateApplication(
 
   revalidatePath(LIST_PATH);
   redirect(LIST_PATH);
+}
+
+export async function parseJobDescriptionAction(jdText: unknown): Promise<JdParseResult> {
+  return parseJobDescription(jdText);
 }
 
 export async function deleteApplication(id: string): Promise<void> {

@@ -1,0 +1,54 @@
+SENIOR BACKEND ENGINEER (.NET) -- Norvale Systems GmbH
+
+Where: Munich, Germany  (HYBRID - 3 days/week in office, 2 remote)
+Type: permanent, full time        Seniority: Senior (6+ yrs)
+
+Norvale Systems is a mid-sized provider of billing and contract-management software for energy utilities. Our platform processes several million invoices a month and is moving from a monolith to cloud-native services on Azure. We're growing the Platform Services group and need an experienced engineer to help lead that move.
+
+** YOUR RESPONSIBILITIES **
+* Design, build and operate backend services in C# / .NET 8
+ * Break down the legacy monolith into services, together with 2 other seniors
+- Own the technical quality of your services: code reviews, testing, observability
+• Design REST APIs and asynchronous messaging flows (Azure Service Bus)
+   - define contracts, versioning, error handling
+* Mentor mid-level and junior engineers
+- Work with product owners to estimate and slice work
+ * Take part in the on-call rotation (1 week in 6, well compensated)
+
+** REQUIRED SKILLS / MUST HAVE **
+- 6+ years commercial experience with C# and .NET (Core / .NET 6+)
+- ASP.NET Core Web API, minimal APIs
+* Entity Framework Core and strong SQL (SQL Server, query tuning, indexing)
+- Azure: App Service or AKS, Azure Functions, Service Bus, Key Vault, Blob Storage
+ • CI/CD with Azure DevOps pipelines (YAML)
+- Docker, and working knowledge of Kubernetes
+- Unit and integration testing (xUnit, Moq or NSubstitute, Testcontainers)
+* Solid grasp of design patterns, SOLID, clean architecture, DDD basics
+- Git, trunk-based development, code review culture
+- Good spoken and written English; German is helpful but not required
+   (our team language is mixed)
+
+** NICE TO HAVE / BONUS **
+- Experience with event-driven architecture and CQRS / event sourcing
+* Terraform or Bicep for infrastructure as code
+- Application Insights, OpenTelemetry, Grafana
+ - Redis, RabbitMQ or Kafka
+• Cosmos DB or PostgreSQL
+- Performance profiling (dotnet-trace, BenchmarkDotNet)
+- gRPC
+* Knowledge of the energy or billing domain
+- Some frontend knowledge (Angular or Blazor) to talk to our UI team
+- Azure certifications (AZ-204, AZ-305)
+ - Open-source contributions
+
+** WHAT WE OFFER **
+- 72,000 - 90,000 EUR gross per year, depending on experience
+* 30 days holiday + 24 and 31 December off
+- Public transport ticket or parking space in Munich
+ - Training budget, conference days, paid certification exams
+- Company pension plan
+• Flat hierarchy, short decision paths, a team that shares knowledge
+
+Interested? Send your CV (PDF) to the recruiting address on our careers page. Please tell us in two or three sentences about a service you have designed and run in production. Interviews: one call with HR, one technical conversation, one on-site (or video) team day.
+
+Norvale Systems GmbH is an equal opportunity employer.

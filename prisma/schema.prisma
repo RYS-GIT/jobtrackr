@@ -26,6 +26,7 @@ model Application {
   status    ApplicationStatus @default(APPLIED)
   jdText    String?           @db.Text
   notes     String?
+  jdParsed  Json?
   createdAt DateTime          @default(now())
   updatedAt DateTime          @updatedAt
 }

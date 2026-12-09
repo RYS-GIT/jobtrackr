@@ -1,0 +1,43 @@
+Frontend Engineer (React / Next.js) — Brightloop Labs
+
+Location: Remote (EU time zones, ±2h of CET)
+Employment: Full-time
+Level: Mid-level
+
+About Brightloop Labs
+Brightloop Labs builds scheduling and capacity-planning software for small logistics companies. We are a team of 35 people, fully distributed, and our product is used by more than 2,000 dispatchers every day. We ship small changes often and care about a fast, accessible interface.
+
+The role
+We are looking for a Frontend Engineer to join the Dispatch team. You will own features from the first sketch to production, working closely with a designer, a product manager and two backend engineers. This is a mid-level role: you should be comfortable working independently, but you will not be on your own, and you will get regular code review and pairing.
+
+What you will do
+- Build and maintain user-facing features in React and Next.js (App Router)
+- Write clean, well-typed TypeScript and keep our component library consistent
+- Turn Figma designs into responsive, accessible interfaces
+- Improve performance: bundle size, server rendering, Core Web Vitals
+- Write unit and integration tests with Vitest and Testing Library, plus a few end-to-end tests with Playwright
+- Review pull requests and share what you learn with the team
+
+What we are looking for
+- 3+ years of professional experience building web applications with React
+- Solid TypeScript skills and experience with Next.js
+- Good knowledge of HTML, CSS and accessibility basics (WCAG)
+- Experience consuming REST or GraphQL APIs and handling loading and error states well
+- Comfortable with Git, code review and CI pipelines
+- Clear written communication in English; you work well asynchronously
+
+Nice to have
+- Tailwind CSS or a similar utility-first approach
+- Experience with TanStack Query or another data-fetching library
+- Playwright or Cypress for end-to-end testing
+- Some exposure to Node.js backends or serverless functions
+- Interest in maps, charts or other data-heavy interfaces
+
+What we offer
+- Salary range of 55,000 to 70,000 EUR depending on experience
+- 28 days of paid holiday and a yearly learning budget
+- A home-office stipend and a laptop of your choice
+- Two company meetups per year
+
+How to apply
+Send us your CV and a link to some code or a project you are proud of. We reply to every application within one week.

@@ -1,3 +1,5 @@
+// Build fails if a Client Component imports this module. Scripts must run with `--conditions=react-server`.
+import "server-only";
 import { Ollama, type GenerateRequest, type GenerateResponse } from "ollama";
 import { z } from "zod";
 import { llmOptionsSchema } from "@/lib/schemas";
@@ -8,7 +10,6 @@ import { LlmJsonError, LlmUnavailableError } from "./errors";
 export { DEFAULT_NUM_PREDICT, DEFAULT_TIMEOUT_MS } from "./defaults";
 export { LlmJsonError, LlmUnavailableError } from "./errors";
 
-/** Server-only: never import this module from a Client Component. */
 export type LlmOptions = z.infer<typeof llmOptionsSchema>;
 
 let client: Ollama | undefined;
