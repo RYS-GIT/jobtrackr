@@ -38,7 +38,7 @@ If any fail: fix them, re-run all four, and tell me what you changed. If you can
 ## 5. Commit
 - Show me `git status` and a short summary of the changes.
 - Propose a Conventional Commit message ($ARGUMENTS may hint at it) and WAIT for my OK.
-- Never stage `.env*` or `.claude/settings.local.json`. Then commit.
+- Never stage `.env` or `.env.*` files, except `.env.example`. Never stage `.claude/settings.local.json`. Then commit.
 
 ## 6. Push
 - Pushing is blocked for you. Ask me to run `git push -u origin <branch>` and WAIT until I say it's done.
