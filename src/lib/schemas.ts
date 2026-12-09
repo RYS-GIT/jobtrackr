@@ -1,5 +1,19 @@
 import { z } from "zod";
 
+export const aiEnvSchema = z.object({
+  OLLAMA_HOST: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z.url().default("http://127.0.0.1:11434"),
+  ),
+  LLM_MODEL: z.string().trim().min(1),
+  EMBED_MODEL: z.string().trim().min(1),
+});
+
+export const llmOptionsSchema = z.object({
+  numPredict: z.number().int().positive().optional(),
+  timeoutMs: z.number().int().positive().optional(),
+});
+
 export const applicationStatusSchema = z.enum([
   "WISHLIST",
   "APPLIED",

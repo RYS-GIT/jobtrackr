@@ -5,7 +5,7 @@ Hard rule: the project must stay free. No paid APIs, SDKs, services or hosting.
 
 ## Commands
 - Models: `ollama serve` must be running; models in .env (LLM_MODEL, EMBED_MODEL)
-- Env: copy `.env.example` to `.env` (DATABASE_URL, LLM_MODEL, EMBED_MODEL)
+- Env: copy `.env.example` to `.env` (DATABASE_URL, LLM_MODEL, EMBED_MODEL, optional OLLAMA_HOST)
 - DB: `docker compose up -d --wait` (Postgres 16 + pgvector), then `npx prisma migrate dev --name <name>` after schema edits; `npx prisma generate` regenerates the client (output `src/generated/prisma`, gitignored; also runs on `npm install`)
 - Dev: `npm run dev`
 - Lint + typecheck: `npm run lint && npm run typecheck`
