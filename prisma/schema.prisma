@@ -18,17 +18,20 @@ enum ApplicationStatus {
 }
 
 model Application {
-  id        String            @id @default(cuid())
-  company   String
-  role      String
-  url       String?
-  appliedOn DateTime          @default(now()) @db.Date
-  status    ApplicationStatus @default(APPLIED)
-  jdText    String?           @db.Text
-  notes     String?
-  jdParsed  Json?
-  createdAt DateTime          @default(now())
-  updatedAt DateTime          @updatedAt
+  id             String            @id @default(cuid())
+  company        String
+  role           String
+  url            String?
+  appliedOn      DateTime          @default(now()) @db.Date
+  status         ApplicationStatus @default(APPLIED)
+  jdText         String?           @db.Text
+  notes          String?
+  jdParsed       Json?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  // Index status, written with raw SQL so @updatedAt is not bumped. See src/lib/index-status.ts.
+  indexedVersion DateTime?
+  indexFailedAt  DateTime?
 }
 
 enum DocumentType {
@@ -37,12 +40,15 @@ enum DocumentType {
 }
 
 model Document {
-  id        String       @id @default(cuid())
-  title     String
-  content   String       @db.Text
-  type      DocumentType @default(NOTE)
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
+  id             String       @id @default(cuid())
+  title          String
+  content        String       @db.Text
+  type           DocumentType @default(NOTE)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  // Index status, written with raw SQL so @updatedAt is not bumped. See src/lib/index-status.ts.
+  indexedVersion DateTime?
+  indexFailedAt  DateTime?
 }
 
 enum ChunkSourceType {
@@ -54,14 +60,14 @@ enum ChunkSourceType {
 // Polymorphic sourceId (Application or Document): no FK, chunks are deleted in code.
 // No ANN index yet: exact search is fine at this size.
 model Chunk {
-  id          String                      @id @default(cuid())
+  id          String                     @id @default(cuid())
   sourceType  ChunkSourceType
   sourceId    String
   chunkIndex  Int
-  content     String                      @db.Text
+  content     String                     @db.Text
   contentHash String
   embedding   Unsupported("vector(768)")
-  createdAt   DateTime                    @default(now())
+  createdAt   DateTime                   @default(now())
 
   @@unique([sourceType, sourceId, chunkIndex])
   @@index([sourceType, sourceId])

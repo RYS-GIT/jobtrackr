@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { db } from "@/lib/db";
+import { indexStatus } from "@/lib/index-status";
+import { IndexStatusBadge } from "../index-status-badge";
 import { DeleteDocumentButton } from "./delete-button";
 
 async function DocumentList() {
   const documents = await db.document.findMany({
     orderBy: [{ type: "asc" }, { updatedAt: "desc" }],
-    select: { id: true, title: true, type: true, updatedAt: true },
+    select: { id: true, title: true, type: true, updatedAt: true, indexedVersion: true, indexFailedAt: true },
   });
+  const now = new Date();
 
   if (documents.length === 0) {
     return (
@@ -36,9 +39,12 @@ async function DocumentList() {
           <tr key={doc.id} className="border-b border-zinc-100 dark:border-zinc-900">
             <td className="py-2 font-medium">{doc.title}</td>
             <td className="py-2">
-              <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs dark:bg-zinc-800">
-                {doc.type === "CV" ? "CV" : "Note"}
-              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs dark:bg-zinc-800">
+                  {doc.type === "CV" ? "CV" : "Note"}
+                </span>
+                <IndexStatusBadge status={indexStatus(doc, now)} />
+              </div>
             </td>
             <td className="py-2 tabular-nums">{doc.updatedAt.toISOString().slice(0, 10)}</td>
             <td className="py-2">

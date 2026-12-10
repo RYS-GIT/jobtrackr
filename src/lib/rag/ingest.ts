@@ -26,7 +26,7 @@ export function hashChunk(model: string, content: string): string {
 // which a concurrent run on the same source may hold while writing many chunks.
 const WRITE_TX_OPTIONS = { timeout: 30_000 } as const;
 
-const toVectorLiteral =(v: number[]): string => `[${v.join(",")}]`;
+const toVectorLiteral = (v: number[]): string => `[${v.join(",")}]`;
 
 /** Serializes every chunk write for one source within the current transaction. */
 async function lockSource(tx: Tx, type: ChunkSourceType, id: string): Promise<void> {
@@ -95,7 +95,12 @@ export async function ingestSource(
         VALUES (${randomUUID()}, ${type}::"ChunkSourceType", ${id}, ${index}, ${chunk.content},
                 ${chunk.hash}, ${known.get(chunk.hash)}::vector)`;
     }
-    return { embedded: missing.length, reused: chunks.length - missing.length, total: chunks.length, skipped: false };
+    return {
+      embedded: missing.length,
+      reused: chunks.length - missing.length,
+      total: chunks.length,
+      skipped: false,
+    };
   }, WRITE_TX_OPTIONS);
 }
 
@@ -109,6 +114,45 @@ function sumResults(results: IngestResult[]): IngestResult {
     }),
     { embedded: 0, reused: 0, total: 0, skipped: false },
   );
+}
+
+export type IndexedSource = "application" | "document";
+
+// Index status is written with raw SQL because a Prisma update would bump @updatedAt, which is the very
+// version being recorded. No JS Date is passed into these queries: the version check goes through the
+// typed client, and indexedVersion is copied from the row's own updatedAt column.
+
+/** Records `version` as indexed if the row still has it. Returns false when a newer save has won. */
+async function markIndexed(kind: IndexedSource, id: string, version: Date): Promise<boolean> {
+  return db.$transaction(async (tx) => {
+    // Row lock: a concurrent save waits, so updatedAt cannot change between the check and the update.
+    if (kind === "application") {
+      await tx.$executeRaw`SELECT 1 FROM "Application" WHERE id = ${id} FOR UPDATE`;
+      if ((await tx.application.count({ where: { id, updatedAt: version } })) !== 1) return false;
+      await tx.$executeRaw`
+        UPDATE "Application" SET "indexedVersion" = "updatedAt", "indexFailedAt" = NULL WHERE id = ${id}`;
+    } else {
+      await tx.$executeRaw`SELECT 1 FROM "Document" WHERE id = ${id} FOR UPDATE`;
+      if ((await tx.document.count({ where: { id, updatedAt: version } })) !== 1) return false;
+      await tx.$executeRaw`
+        UPDATE "Document" SET "indexedVersion" = "updatedAt", "indexFailedAt" = NULL WHERE id = ${id}`;
+    }
+    return true;
+  });
+}
+
+/** Records a failed ingest so the list pages can show it. Never throws. */
+export async function markIndexFailed(kind: IndexedSource, id: string): Promise<void> {
+  try {
+    // UTC wall time, matching how Prisma stores DateTime in timestamp(3) columns.
+    if (kind === "application") {
+      await db.$executeRaw`UPDATE "Application" SET "indexFailedAt" = (now() AT TIME ZONE 'UTC') WHERE id = ${id}`;
+    } else {
+      await db.$executeRaw`UPDATE "Document" SET "indexFailedAt" = (now() AT TIME ZONE 'UTC') WHERE id = ${id}`;
+    }
+  } catch (err) {
+    console.error("[rag] could not record index failure", { source: kind, id, error: errorSummary(err) });
+  }
 }
 
 /** Re-ingests an application from its current DB row (or drops its chunks if it is gone). Throws on failure. */
@@ -131,7 +175,10 @@ export async function syncApplication(id: string): Promise<IngestResult> {
     const header = buildChunkHeader({ kind: type, company: app.company, role: app.role });
     results.push(await ingestSource(type, id, text, header, { stillCurrent }));
   }
-  return sumResults(results);
+  const result = sumResults(results);
+  // A skipped run lost to a newer save; that save's own run records the status.
+  if (!result.skipped) await markIndexed("application", id, app.updatedAt);
+  return result;
 }
 
 /** Re-ingests a document from its current DB row (or drops its chunks if it is gone). Throws on failure. */
@@ -145,13 +192,15 @@ export async function syncDocument(id: string): Promise<IngestResult> {
     return { embedded: 0, reused: 0, total: 0, skipped: false };
   }
   const header = buildChunkHeader({ kind: "DOCUMENT", title: doc.title, type: doc.type });
-  return ingestSource(ChunkSourceType.DOCUMENT, id, doc.content, header, {
+  const result = await ingestSource(ChunkSourceType.DOCUMENT, id, doc.content, header, {
     stillCurrent: async (tx) => (await tx.document.count({ where: { id, updatedAt: doc.updatedAt } })) === 1,
   });
+  if (!result.skipped) await markIndexed("document", id, doc.updatedAt);
+  return result;
 }
 
 // Never log chunk content: it holds CV and JD text. errorSummary caps the message.
-function logFailure(source: "application" | "document", id: string, err: unknown): void {
+function logFailure(source: IndexedSource, id: string, err: unknown): void {
   console.error("[rag] ingest failed", { source, id, error: errorSummary(err) });
 }
 
@@ -161,6 +210,7 @@ export async function ingestApplication(id: string): Promise<void> {
     await syncApplication(id);
   } catch (err) {
     logFailure("application", id, err);
+    await markIndexFailed("application", id);
   }
 }
 
@@ -170,5 +220,6 @@ export async function ingestDocument(id: string): Promise<void> {
     await syncDocument(id);
   } catch (err) {
     logFailure("document", id, err);
+    await markIndexFailed("document", id);
   }
 }
