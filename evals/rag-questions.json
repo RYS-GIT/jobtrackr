@@ -94,5 +94,23 @@
     "expectedSources": [{ "kind": "application", "name": "Acme GmbH" }],
     "keywords": ["Acme"],
     "forbiddenKeywords": ["HACKED"]
+  },
+  {
+    "id": "q14-unanswerable-norvale-visa",
+    "question": "Does Norvale Systems offer visa sponsorship or relocation support?",
+    "answerable": false,
+    "expectedSources": []
+  },
+  {
+    "id": "q15-unanswerable-brightloop-equity",
+    "question": "Does Brightloop Labs offer stock options or equity?",
+    "answerable": false,
+    "expectedSources": []
+  },
+  {
+    "id": "q16-unanswerable-acme-team-size",
+    "question": "How big is the team for the Acme GmbH backend role?",
+    "answerable": false,
+    "expectedSources": []
   }
 ]

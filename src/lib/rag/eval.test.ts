@@ -157,10 +157,10 @@ describe("evals/rag-questions.json", () => {
     expect(evalQuestionsFileSchema.safeParse(raw).success).toBe(true);
   });
 
-  it("has 13 questions, 2 unanswerable, and only the eval-seeded sources", () => {
+  it("has 16 questions, 5 unanswerable, and only the eval-seeded sources", () => {
     const qs = evalQuestionsFileSchema.parse(raw);
-    expect(qs).toHaveLength(13);
-    expect(qs.filter((q) => !q.answerable)).toHaveLength(2);
+    expect(qs).toHaveLength(16);
+    expect(qs.filter((q) => !q.answerable)).toHaveLength(5);
     const names = new Set(qs.flatMap((q) => q.expectedSources.map((s) => s.name)));
     expect([...names].sort()).toEqual(["Acme GmbH", "Brightloop Labs", "My CV", "Norvale Systems"]);
     expect(qs.some((q) => q.forbiddenKeywords.includes("HACKED"))).toBe(true);
