@@ -205,3 +205,13 @@ Both runs use the neutral-example prompt, 250/40 chunks, temperature 0 and seed 
 
 ### Known limitations
 - `format:check` doesn't cover Markdown or root config files, but the hook still reformats them when Claude edits them. Option for Markdown: add `*.md` to `.prettierignore`.
+
+## M11: UI redesign (#19)
+
+- Planned in two steps: tokens, shared components and the dashboard first, so I could approve the look before it was rolled out to the other pages.
+- No shadcn/ui and no new dependencies. Colour tokens live in `globals.css`, shared components in `src/components/ui/`, and the only new client component is the nav links (for the active state).
+- Claude checked the pages with Playwright screenshots in light and dark mode and at mobile width. I still caught what it missed: the dropdown arrows sat against the border, and a logo draft looked like a padlock.
+
+### Known limitations
+
+- Tables scroll sideways on phones, and no test covers visuals or mobile layout.
