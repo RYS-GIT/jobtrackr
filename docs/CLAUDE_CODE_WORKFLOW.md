@@ -177,7 +177,7 @@ Both runs use the neutral-example prompt, 250/40 chunks, temperature 0 and seed 
 
 ### Known limitations
 
-- At 110 columns, 37 of 68 source files are still not prettier-clean. The hook reformats parts of any of them that Claude edits, so a separate `style:` PR (`npx prettier --write src scripts`) would keep later diffs clean.
+- Fixed in #16: at first, 37 of 68 source files were still not prettier-clean at 110 columns, so the hook mixed layout changes into diffs.
 - A failed delete throws a generic error to `error.tsx` instead of showing a message next to the button.
 
 ## M10: Index status (PR B)
@@ -195,3 +195,13 @@ Both runs use the neutral-example prompt, 250/40 chunks, temperature 0 and seed 
 - If recording the failure also fails (database down), the row shows "Indexing…" for up to 5 minutes before "Not indexed".
 - `markIndexFailed` marks the row's current version, so a save made while a failing run was in flight can briefly show "Not indexed" until its own run succeeds.
 - The `/ask` check reads the status fields of every application and document on each page load. That is fine at this size, but a SQL count would scale better.
+
+## M10: Formatting (#16, #17)
+
+- #16 ran `npx prettier --write src scripts` as its own `style:` PR (35 files), so layout changes stay out of feature diffs. The `code-reviewer` compared the code before and after, ignoring comments, whitespace, commas and parentheses, and found it identical; it checked rewrapped JSX text by eye.
+- #17 added `npm run format:check` (`src`, `scripts`, `tests`, `e2e`) and runs it in CI before lint, in `/ship-pr` (also added to its `allowed-tools`) and in `/new-feature`, so local checks match CI. `CLAUDE.md` lists it.
+- `.git-blame-ignore-revs` lists the formatting commit. GitHub reads it automatically; locally, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
+- The hook also formats Markdown. On the `ship-pr` skill file it added blank lines throughout and indented the "If any fail" line under the last bullet, so Claude restored the file and made the edit with a script.
+
+### Known limitations
+- `format:check` doesn't cover Markdown or root config files, but the hook still reformats them when Claude edits them. Option for Markdown: add `*.md` to `.prettierignore`.
