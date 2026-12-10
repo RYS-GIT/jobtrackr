@@ -12,7 +12,8 @@ import {
 import { askQuestionSchema } from "@/lib/schemas";
 import { retrieve, type RetrievedChunk } from "./retrieve";
 
-export const ASK_UNAVAILABLE_MESSAGE = "Couldn't reach the local AI. Is Ollama running? Start it and try again.";
+export const ASK_UNAVAILABLE_MESSAGE =
+  "Couldn't reach the local AI. Is Ollama running? Start it and try again.";
 const ASK_UNKNOWN_ERROR_MESSAGE = "Something went wrong while answering. Try again.";
 
 export type Citation = {
@@ -33,7 +34,8 @@ export type AnswerResult = {
   citedNumbers: number[];
 };
 
-export type AskResult = ({ ok: true; retrieved: RetrievedChunk[] } & AnswerResult) | { ok: false; message: string };
+export type AskResult =
+  ({ ok: true; retrieved: RetrievedChunk[] } & AnswerResult) | { ok: false; message: string };
 
 // [1], [2] and grouped forms like [1, 3].
 const CITATION_PATTERN = /\[(\d+(?:\s*,\s*\d+)*)\]/g;
@@ -86,18 +88,31 @@ function toCitations(citedNumbers: readonly number[], chunks: readonly Retrieved
  * once sanitized, it refuses without calling the model. An answer counts as refused when it opens with
  * the refusal sentence, or uses it anywhere and cites nothing valid.
  */
-export async function answerFromChunks(question: string, chunks: readonly RetrievedChunk[]): Promise<AnswerResult> {
+export async function answerFromChunks(
+  question: string,
+  chunks: readonly RetrievedChunk[],
+): Promise<AnswerResult> {
   if (chunks.length === 0 || cleanQuestion(question) === "") {
     return { answer: RAG_NO_ANSWER, refused: true, citations: [], citedNumbers: [] };
   }
   const prompt = buildRagAnswerPrompt(question, chunks);
   const answer = (
-    await complete(prompt, { numPredict: RAG_ANSWER_NUM_PREDICT, numCtx: RAG_NUM_CTX, temperature: 0, seed: RAG_SEED })
+    await complete(prompt, {
+      numPredict: RAG_ANSWER_NUM_PREDICT,
+      numCtx: RAG_NUM_CTX,
+      temperature: 0,
+      seed: RAG_SEED,
+    })
   ).trim();
   const citedNumbers = parseCitedNumbers(answer);
   const citations = toCitations(citedNumbers, chunks);
   const refused = answer === "" || startsWithRefusal(answer) || (isRefusal(answer) && citations.length === 0);
-  return { answer: answer === "" ? RAG_NO_ANSWER : answer, refused, citations: refused ? [] : citations, citedNumbers };
+  return {
+    answer: answer === "" ? RAG_NO_ANSWER : answer,
+    refused,
+    citations: refused ? [] : citations,
+    citedNumbers,
+  };
 }
 
 /** For the /ask action: validates, retrieves and answers; never throws. */

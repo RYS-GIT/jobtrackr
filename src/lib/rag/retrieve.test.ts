@@ -68,7 +68,11 @@ describe("retrieve", () => {
   });
 
   it("drops results below the configured threshold, keeping order", async () => {
-    fake.state.rows = [row({ chunkId: "a", score: 0.7 }), row({ chunkId: "b", score: 0.45 }), row({ chunkId: "c", score: 0.3 })];
+    fake.state.rows = [
+      row({ chunkId: "a", score: 0.7 }),
+      row({ chunkId: "b", score: 0.45 }),
+      row({ chunkId: "c", score: 0.3 }),
+    ];
     const result = await retrieve("q");
     expect(result.map((r) => r.chunkId)).toEqual(["a", "b"]);
   });
@@ -84,7 +88,14 @@ describe("retrieve", () => {
     fake.state.rows = [
       row({ chunkId: "jd" }),
       row({ chunkId: "notes", sourceType: "APPLICATION_NOTES" }),
-      row({ chunkId: "doc", sourceType: "DOCUMENT", sourceId: "d1", company: null, role: null, title: "My CV" }),
+      row({
+        chunkId: "doc",
+        sourceType: "DOCUMENT",
+        sourceId: "d1",
+        company: null,
+        role: null,
+        title: "My CV",
+      }),
     ];
     const result = await retrieve("q");
     expect(result.map(({ label, sourceName }) => ({ label, sourceName }))).toEqual([

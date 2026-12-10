@@ -8,7 +8,13 @@ import { LlmUnavailableError } from "../src/lib/ai/errors";
 import { RAG_SEED } from "../src/lib/ai/prompts/rag-answer";
 import { db } from "../src/lib/db";
 import { answerFromChunks } from "../src/lib/rag/answer";
-import { applyThreshold, scoreQuestion, summarize, type EvalScore, type ScoreRange } from "../src/lib/rag/eval";
+import {
+  applyThreshold,
+  scoreQuestion,
+  summarize,
+  type EvalScore,
+  type ScoreRange,
+} from "../src/lib/rag/eval";
 import { retrieve } from "../src/lib/rag/retrieve";
 import { evalQuestionsFileSchema, type EvalQuestion } from "../src/lib/schemas";
 
@@ -27,7 +33,8 @@ function loadQuestions(): EvalQuestion[] {
 /** Expected sources that do not exist in the DB (matched like the scorer: case-insensitive name). */
 async function missingSources(questions: EvalQuestion[]): Promise<string[]> {
   const wanted = new Map<string, EvalQuestion["expectedSources"][number]>();
-  for (const s of questions.flatMap((q) => q.expectedSources)) wanted.set(`${s.kind}:${s.name.toLowerCase()}`, s);
+  for (const s of questions.flatMap((q) => q.expectedSources))
+    wanted.set(`${s.kind}:${s.name.toLowerCase()}`, s);
   const missing: string[] = [];
   for (const s of wanted.values()) {
     const count =

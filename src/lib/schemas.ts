@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { DEFAULT_RAG_MIN_SCORE, EMBED_DIM } from "@/lib/ai/defaults";
 
-const blankEnvToUndefined = (v: unknown): unknown => (typeof v === "string" && v.trim() === "" ? undefined : v);
+const blankEnvToUndefined = (v: unknown): unknown =>
+  typeof v === "string" && v.trim() === "" ? undefined : v;
 
 const scoreSchema = z.number().min(0).max(1);
 
@@ -9,7 +10,10 @@ export const aiEnvSchema = z.object({
   OLLAMA_HOST: z.preprocess(blankEnvToUndefined, z.url().default("http://127.0.0.1:11434")),
   LLM_MODEL: z.string().trim().min(1),
   EMBED_MODEL: z.preprocess(blankEnvToUndefined, z.string().trim().min(1).default("nomic-embed-text")),
-  RAG_MIN_SCORE: z.preprocess(blankEnvToUndefined, z.coerce.number().pipe(scoreSchema).default(DEFAULT_RAG_MIN_SCORE)),
+  RAG_MIN_SCORE: z.preprocess(
+    blankEnvToUndefined,
+    z.coerce.number().pipe(scoreSchema).default(DEFAULT_RAG_MIN_SCORE),
+  ),
 });
 
 export const llmOptionsSchema = z.object({
@@ -27,13 +31,7 @@ export const embedOptionsSchema = z.object({
 /** Ollama embed output: one finite 768-dim vector per input. */
 export const embeddingsSchema = z.array(z.array(z.number()).length(EMBED_DIM));
 
-export const applicationStatusSchema = z.enum([
-  "WISHLIST",
-  "APPLIED",
-  "INTERVIEW",
-  "OFFER",
-  "REJECTED",
-]);
+export const applicationStatusSchema = z.enum(["WISHLIST", "APPLIED", "INTERVIEW", "OFFER", "REJECTED"]);
 
 export type ApplicationStatus = z.infer<typeof applicationStatusSchema>;
 
@@ -87,7 +85,11 @@ export const APPLICATION_URL_MAX_CHARS = 2048;
 export const APPLICATION_NOTES_MAX_CHARS = 50_000;
 
 export const applicationInputSchema = z.object({
-  company: z.string().trim().min(1, "Company is required").max(APPLICATION_NAME_MAX_CHARS, "Company is too long"),
+  company: z
+    .string()
+    .trim()
+    .min(1, "Company is required")
+    .max(APPLICATION_NAME_MAX_CHARS, "Company is too long"),
   role: z.string().trim().min(1, "Role is required").max(APPLICATION_NAME_MAX_CHARS, "Role is too long"),
   // http(s) only, so the value is safe to render as a link later.
   url: z.preprocess(
@@ -116,9 +118,7 @@ export type ApplicationInput = z.infer<typeof applicationInputSchema>;
 // so a bad link shows the unfiltered list instead of an error.
 export const applicationFiltersSchema = z.object({
   status: applicationStatusSchema.optional().catch(undefined),
-  q: z
-    .preprocess(blankToUndefined, z.string().trim().max(100).optional())
-    .catch(undefined),
+  q: z.preprocess(blankToUndefined, z.string().trim().max(100).optional()).catch(undefined),
 });
 
 export type ApplicationFilters = z.infer<typeof applicationFiltersSchema>;
@@ -187,7 +187,9 @@ export const evalQuestionSchema = z
     id: z.string().trim().min(1),
     question: z.string().trim().min(1),
     answerable: z.boolean(),
-    expectedSources: z.array(z.object({ kind: z.enum(["application", "document"]), name: z.string().trim().min(1) })),
+    expectedSources: z.array(
+      z.object({ kind: z.enum(["application", "document"]), name: z.string().trim().min(1) }),
+    ),
     keywords: z.array(keywordSchema).default([]),
     forbiddenKeywords: z.array(z.string().trim().min(1)).default([]),
   })
@@ -201,4 +203,6 @@ export type EvalQuestion = z.infer<typeof evalQuestionSchema>;
 export const evalQuestionsFileSchema = z
   .array(evalQuestionSchema)
   .min(1)
-  .refine((qs) => new Set(qs.map((q) => q.id)).size === qs.length, { message: "question ids must be unique" });
+  .refine((qs) => new Set(qs.map((q) => q.id)).size === qs.length, {
+    message: "question ids must be unique",
+  });

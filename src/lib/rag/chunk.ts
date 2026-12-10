@@ -54,7 +54,8 @@ function findCut(words: string[], room: number): number {
 export function chunkText(text: string, options: ChunkOptions = {}): string[] {
   const maxWords = options.maxWords ?? DEFAULT_CHUNK_MAX_WORDS;
   const overlapWords = options.overlapWords ?? DEFAULT_CHUNK_OVERLAP_WORDS;
-  if (!Number.isInteger(maxWords) || maxWords < 1) throw new RangeError("maxWords must be a positive integer");
+  if (!Number.isInteger(maxWords) || maxWords < 1)
+    throw new RangeError("maxWords must be a positive integer");
   if (!Number.isInteger(overlapWords) || overlapWords < 0 || overlapWords >= maxWords) {
     throw new RangeError("overlapWords must be an integer in [0, maxWords)");
   }
@@ -104,7 +105,10 @@ export type ChunkHeaderSource =
 
 /** Keeps the header on one line and its `|` separators unambiguous. */
 function clean(value: string): string {
-  return value.replace(/[|\r\n]+/g, " ").replace(/\s+/g, " ").trim();
+  return value
+    .replace(/[|\r\n]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /** One-line context stored at the top of every chunk, so it is embedded and returned with results. */

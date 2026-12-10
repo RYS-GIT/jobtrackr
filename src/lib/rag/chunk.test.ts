@@ -31,7 +31,9 @@ describe("chunkText", () => {
   });
 
   it("keeps short text as one chunk, paragraphs separated by a blank line", () => {
-    expect(chunkText("Hello   world.\r\n\r\nSecond\nparagraph.")).toEqual(["Hello world.\n\nSecond paragraph."]);
+    expect(chunkText("Hello   world.\r\n\r\nSecond\nparagraph.")).toEqual([
+      "Hello world.\n\nSecond paragraph.",
+    ]);
   });
 
   it("does not split a paragraph that fits in a fresh chunk", () => {
@@ -142,7 +144,9 @@ describe("buildChunkHeader", () => {
   });
 
   it("formats document headers", () => {
-    expect(buildChunkHeader({ kind: "DOCUMENT", title: "My CV", type: "CV" })).toBe("Document: My CV | Type: CV");
+    expect(buildChunkHeader({ kind: "DOCUMENT", title: "My CV", type: "CV" })).toBe(
+      "Document: My CV | Type: CV",
+    );
     expect(buildChunkHeader({ kind: "DOCUMENT", title: "Stories", type: "NOTE" })).toBe(
       "Document: Stories | Type: Note",
     );

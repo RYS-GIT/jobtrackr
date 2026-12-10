@@ -14,7 +14,8 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
     <main className="mx-auto w-full max-w-4xl px-4 py-10">
       <h1 className="mb-2 text-2xl font-semibold">Something went wrong</h1>
       <p className="mb-6 text-sm text-zinc-500">
-        The page couldn&apos;t load or the last action failed. Check that the database is running, then try again.
+        The page couldn&apos;t load or the last action failed. Check that the database is running, then try
+        again.
         {error.digest && <span className="block pt-1 font-mono text-xs">Reference: {error.digest}</span>}
       </p>
       <div className="flex gap-4 text-sm">

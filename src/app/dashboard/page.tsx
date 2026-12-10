@@ -70,8 +70,7 @@ async function DashboardContent() {
         </h2>
         {followUps.length === 0 ? (
           <p className="text-sm text-zinc-500">
-            Nothing to follow up. Applications are flagged {FOLLOW_UP_AFTER_DAYS} days after
-            applying.
+            Nothing to follow up. Applications are flagged {FOLLOW_UP_AFTER_DAYS} days after applying.
           </p>
         ) : (
           <ul className="divide-y divide-zinc-100 text-sm dark:divide-zinc-900">
@@ -96,8 +95,7 @@ async function DashboardContent() {
           <p className="mt-2 text-sm">
             <Link href="/applications?status=APPLIED" className="hover:underline">
               {followUpCount - followUps.length} more{" "}
-              {followUpCount - followUps.length === 1 ? "needs" : "need"} follow-up, see all
-              Applied →
+              {followUpCount - followUps.length === 1 ? "needs" : "need"} follow-up, see all Applied →
             </Link>
           </p>
         )}

@@ -10,7 +10,13 @@ vi.mock("./retrieve", () => ({ retrieve: retrieveMock }));
 import { complete, LlmUnavailableError } from "@/lib/ai/llm";
 import { mockLlm } from "@/lib/ai/__mocks__/llm";
 import { RAG_NO_ANSWER } from "@/lib/ai/prompts/rag-answer";
-import { answerFromChunks, ASK_UNAVAILABLE_MESSAGE, askQuestion, isRefusal, parseCitedNumbers } from "./answer";
+import {
+  answerFromChunks,
+  ASK_UNAVAILABLE_MESSAGE,
+  askQuestion,
+  isRefusal,
+  parseCitedNumbers,
+} from "./answer";
 
 const chunk = (n: number, over: Partial<RetrievedChunk> = {}): RetrievedChunk => ({
   chunkId: `c${n}`,
@@ -45,12 +51,13 @@ describe("parseCitedNumbers", () => {
 });
 
 describe("isRefusal", () => {
-  it.each([RAG_NO_ANSWER, "Sorry, I don’t have that in your documents.", "I DO NOT HAVE THAT IN YOUR DOCUMENTS"])(
-    "detects %j",
-    (text) => {
-      expect(isRefusal(text)).toBe(true);
-    },
-  );
+  it.each([
+    RAG_NO_ANSWER,
+    "Sorry, I don’t have that in your documents.",
+    "I DO NOT HAVE THAT IN YOUR DOCUMENTS",
+  ])("detects %j", (text) => {
+    expect(isRefusal(text)).toBe(true);
+  });
 
   it("does not flag a normal answer", () => {
     expect(isRefusal("The salary is 70k [1].")).toBe(false);
@@ -79,7 +86,13 @@ describe("answerFromChunks", () => {
     expect(result.citedNumbers).toEqual([2, 1, 2, 7]);
     expect(result.citations).toEqual([
       { n: 2, label: "My CV", sourceType: "DOCUMENT", sourceId: "doc 2", href: "/documents/doc%202/edit" },
-      { n: 1, label: "Company 1 — Role", sourceType: "APPLICATION_JD", sourceId: "app1", href: "/applications/app1/edit" },
+      {
+        n: 1,
+        label: "Company 1 — Role",
+        sourceType: "APPLICATION_JD",
+        sourceId: "app1",
+        href: "/applications/app1/edit",
+      },
     ]);
   });
 

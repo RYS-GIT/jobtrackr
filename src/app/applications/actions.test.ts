@@ -31,7 +31,12 @@ import { redirect } from "next/navigation";
 import { completeJson } from "@/lib/ai/llm";
 import { mockLlm } from "@/lib/ai/__mocks__/llm";
 import { deleteSourceChunks, ingestApplication } from "@/lib/rag/ingest";
-import { createApplication, deleteApplication, parseJobDescriptionAction, updateApplication } from "./actions";
+import {
+  createApplication,
+  deleteApplication,
+  parseJobDescriptionAction,
+  updateApplication,
+} from "./actions";
 
 const JD = "Acme GmbH is hiring a Senior Backend Engineer in Berlin. Must know Go and Postgres.";
 const ID = "cabc0000000000000000000000";

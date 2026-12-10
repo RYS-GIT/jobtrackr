@@ -48,7 +48,9 @@ async function main(): Promise<void> {
       totals.embedded += r.embedded;
       totals.reused += r.reused;
       totals.chunks += r.total;
-      console.log(`[${i + 1}/${sources.length}] ${source.kind} ${source.id}: ${r.total} chunks (${r.embedded} embedded)`);
+      console.log(
+        `[${i + 1}/${sources.length}] ${source.kind} ${source.id}: ${r.total} chunks (${r.embedded} embedded)`,
+      );
     } catch (err) {
       totals.failed++;
       // Capped message only: never print chunk content.

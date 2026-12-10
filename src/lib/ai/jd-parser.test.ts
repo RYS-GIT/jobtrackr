@@ -34,7 +34,10 @@ const fixtureCases = [
       niceToHaveSkills: ["Tailwind CSS", "TanStack Query", "Playwright", "Node.js"],
     },
     // Lines that must reach the model untouched.
-    keepLines: ["Frontend Engineer (React / Next.js) — Brightloop Labs", "- Solid TypeScript skills and experience with Next.js"],
+    keepLines: [
+      "Frontend Engineer (React / Next.js) — Brightloop Labs",
+      "- Solid TypeScript skills and experience with Next.js",
+    ],
   },
   {
     file: "jd-backend-dotnet.txt",
@@ -43,10 +46,22 @@ const fixtureCases = [
       role: "Senior Backend Engineer (.NET)",
       location: "Munich, Germany (hybrid)",
       seniority: "Senior",
-      requiredSkills: ["C#", ".NET", "ASP.NET Core", "Entity Framework Core", "SQL Server", "Azure", "Docker", "xUnit"],
+      requiredSkills: [
+        "C#",
+        ".NET",
+        "ASP.NET Core",
+        "Entity Framework Core",
+        "SQL Server",
+        "Azure",
+        "Docker",
+        "xUnit",
+      ],
       niceToHaveSkills: ["CQRS", "Terraform", "Bicep", "OpenTelemetry", "Redis", "gRPC", "Blazor"],
     },
-    keepLines: ["SENIOR BACKEND ENGINEER (.NET) -- Norvale Systems GmbH", "* Entity Framework Core and strong SQL (SQL Server, query tuning, indexing)"],
+    keepLines: [
+      "SENIOR BACKEND ENGINEER (.NET) -- Norvale Systems GmbH",
+      "* Entity Framework Core and strong SQL (SQL Server, query tuning, indexing)",
+    ],
   },
 ];
 

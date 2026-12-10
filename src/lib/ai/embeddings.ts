@@ -28,7 +28,11 @@ function getClient(): Ollama {
 }
 
 /** Embeds `texts` in order. Chunks use kind "document", user questions use "query". */
-export async function embed(texts: string[], kind: EmbedKind, rawOpts: EmbedOptions = {}): Promise<number[][]> {
+export async function embed(
+  texts: string[],
+  kind: EmbedKind,
+  rawOpts: EmbedOptions = {},
+): Promise<number[][]> {
   if (texts.length === 0) return [];
   const opts = embedOptionsSchema.parse(rawOpts);
   const model = getAiConfig().embedModel;
@@ -48,7 +52,9 @@ export async function embed(texts: string[], kind: EmbedKind, rawOpts: EmbedOpti
     }
     const parsed = embeddingsSchema.length(batch.length).safeParse(raw);
     if (!parsed.success) {
-      const issues = parsed.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`).join("; ");
+      const issues = parsed.error.issues
+        .map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`)
+        .join("; ");
       throw new EmbeddingShapeError(model, issues);
     }
     vectors.push(...parsed.data);

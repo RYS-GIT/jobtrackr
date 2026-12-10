@@ -72,7 +72,9 @@ export async function completeJson<T extends z.ZodType>(
       {
         model: getAiConfig().llmModel,
         prompt:
-          attempt === 1 ? prompt : `${prompt}\n\nYour previous reply was invalid (${issues}). Return only valid JSON.`,
+          attempt === 1
+            ? prompt
+            : `${prompt}\n\nYour previous reply was invalid (${issues}). Return only valid JSON.`,
         stream: false,
         format,
         options: { num_predict: opts.numPredict ?? DEFAULT_NUM_PREDICT, temperature: 0 },

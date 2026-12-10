@@ -39,9 +39,7 @@ describe("jdParsedSchema", () => {
   it("caps the number and length of skills", () => {
     const many = Array.from({ length: 26 }, (_, i) => `skill${i}`);
     expect(jdParsedSchema.safeParse({ ...parsedJd, requiredSkills: many }).success).toBe(false);
-    expect(
-      jdParsedSchema.safeParse({ ...parsedJd, niceToHaveSkills: ["x".repeat(81)] }).success,
-    ).toBe(false);
+    expect(jdParsedSchema.safeParse({ ...parsedJd, niceToHaveSkills: ["x".repeat(81)] }).success).toBe(false);
   });
 });
 
@@ -110,9 +108,9 @@ describe("applicationInputSchema", () => {
   });
 
   it("rejects an invalid url", () => {
-    expect(
-      applicationInputSchema.safeParse({ company: "Acme", role: "Dev", url: "nope" }).success,
-    ).toBe(false);
+    expect(applicationInputSchema.safeParse({ company: "Acme", role: "Dev", url: "nope" }).success).toBe(
+      false,
+    );
   });
 
   it.each(["javascript:alert(1)", "data:text/html,<script>alert(1)</script>", "ftp://acme.example/jd"])(
@@ -175,12 +173,11 @@ describe("applicationInputSchema", () => {
   });
 
   it("accepts a valid status and rejects an unknown one", () => {
+    expect(applicationInputSchema.parse({ company: "Acme", role: "Dev", status: "OFFER" }).status).toBe(
+      "OFFER",
+    );
     expect(
-      applicationInputSchema.parse({ company: "Acme", role: "Dev", status: "OFFER" }).status,
-    ).toBe("OFFER");
-    expect(
-      applicationInputSchema.safeParse({ company: "Acme", role: "Dev", status: "GHOSTED" })
-        .success,
+      applicationInputSchema.safeParse({ company: "Acme", role: "Dev", status: "GHOSTED" }).success,
     ).toBe(false);
   });
 
@@ -217,9 +214,7 @@ describe("applicationFiltersSchema", () => {
   });
 
   it("drops repeated query params (arrays)", () => {
-    expect(applicationFiltersSchema.parse({ status: ["APPLIED", "OFFER"], q: ["a", "b"] })).toEqual(
-      {},
-    );
+    expect(applicationFiltersSchema.parse({ status: ["APPLIED", "OFFER"], q: ["a", "b"] })).toEqual({});
   });
 });
 

@@ -5,7 +5,9 @@ const RAW_PREVIEW_CHARS = 200;
 export class LlmUnavailableError extends Error {
   constructor(model: string, cause: unknown) {
     const detail = cause instanceof Error ? cause.message : String(cause);
-    super(`Ollama request failed for model "${model}" (is \`ollama serve\` running and the model pulled?): ${detail}`);
+    super(
+      `Ollama request failed for model "${model}" (is \`ollama serve\` running and the model pulled?): ${detail}`,
+    );
     this.name = "LlmUnavailableError";
   }
 }
