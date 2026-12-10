@@ -47,8 +47,13 @@ async function ensureApplication(row: (typeof APPLICATIONS)[number]): Promise<st
     select: { id: true, jdText: true, notes: true },
   });
   if (existing) {
-    if (normalize(existing.jdText) !== normalize(data.jdText) || normalize(existing.notes) !== normalize(data.notes)) {
-      console.warn(`"${data.company}" exists and differs from the eval fixture; left unchanged, so scores may differ.`);
+    if (
+      normalize(existing.jdText) !== normalize(data.jdText) ||
+      normalize(existing.notes) !== normalize(data.notes)
+    ) {
+      console.warn(
+        `"${data.company}" exists and differs from the eval fixture; left unchanged, so scores may differ.`,
+      );
     }
     return existing.id;
   }
@@ -65,7 +70,9 @@ async function ensureCv(): Promise<string> {
   if (existing) {
     // Never overwrite the user's CV; just warn so score changes can be explained.
     if (normalize(existing.content) !== normalize(content)) {
-      console.warn(`"${EVAL_CV_TITLE}" differs from tests/fixtures/cv-sample.txt; CV questions may score differently.`);
+      console.warn(
+        `"${EVAL_CV_TITLE}" differs from tests/fixtures/cv-sample.txt; CV questions may score differently.`,
+      );
     }
     return existing.id;
   }

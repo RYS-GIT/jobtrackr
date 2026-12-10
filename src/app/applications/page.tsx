@@ -124,15 +124,10 @@ async function ApplicationList({ searchParams }: { searchParams: SearchParams })
                     <IndexStatusBadge status={indexStatus(application, today)} />
                   </div>
                 </td>
-                <td className="py-2 tabular-nums">
-                  {application.appliedOn.toISOString().slice(0, 10)}
-                </td>
+                <td className="py-2 tabular-nums">{application.appliedOn.toISOString().slice(0, 10)}</td>
                 <td className="py-2">
                   <div className="flex justify-end gap-3">
-                    <Link
-                      href={`/applications/${application.id}/edit`}
-                      className="text-sm hover:underline"
-                    >
+                    <Link href={`/applications/${application.id}/edit`} className="text-sm hover:underline">
                       Edit
                     </Link>
                     <DeleteButton

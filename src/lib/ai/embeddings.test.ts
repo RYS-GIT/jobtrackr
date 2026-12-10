@@ -86,7 +86,9 @@ describe("embed", () => {
   it("times out with LlmUnavailableError", async () => {
     vi.useFakeTimers();
     ollamaEmbed.mockReturnValue(new Promise(() => {}));
-    const pending = expect(embed(["a"], "document", { timeoutMs: 1000 })).rejects.toThrow(/timed out after 1000ms/);
+    const pending = expect(embed(["a"], "document", { timeoutMs: 1000 })).rejects.toThrow(
+      /timed out after 1000ms/,
+    );
     await vi.advanceTimersByTimeAsync(1000);
     await pending;
   });

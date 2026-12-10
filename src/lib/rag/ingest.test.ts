@@ -78,7 +78,9 @@ const fake = vi.hoisted(() => {
       deleteMany: async ({ where }: { where: SourceWhere }): Promise<{ count: number }> => {
         const types = typeof where.sourceType === "string" ? [where.sourceType] : where.sourceType.in;
         const before = state.chunks.length;
-        state.chunks = state.chunks.filter((c) => !(c.sourceId === where.sourceId && types.includes(c.sourceType)));
+        state.chunks = state.chunks.filter(
+          (c) => !(c.sourceId === where.sourceId && types.includes(c.sourceType)),
+        );
         return { count: before - state.chunks.length };
       },
     },
@@ -129,7 +131,9 @@ const words = (tag: string, n: number): string => Array.from({ length: n }, (_, 
 // the third does not fit next to the second. Derived from the defaults so it stays at three chunks.
 const MAX = DEFAULT_CHUNK_MAX_WORDS;
 const OVERLAP = DEFAULT_CHUNK_OVERLAP_WORDS;
-const LONG = [words("a", MAX - 10), words("b", MAX - OVERLAP - 10), words("c", MAX - OVERLAP - 10)].join("\n\n");
+const LONG = [words("a", MAX - 10), words("b", MAX - OVERLAP - 10), words("c", MAX - OVERLAP - 10)].join(
+  "\n\n",
+);
 
 const chunksOf = (sourceId: string, sourceType?: string): ChunkRow[] =>
   fake.state.chunks
@@ -214,7 +218,9 @@ describe("ingestSource", () => {
 
   it("rejects without writing when embed returns too few vectors", async () => {
     vi.mocked(embed).mockResolvedValueOnce([]);
-    await expect(ingestSource("DOCUMENT", DOC_ID, "text", HEADER)).rejects.toThrow(/expected 1 vectors, got 0/);
+    await expect(ingestSource("DOCUMENT", DOC_ID, "text", HEADER)).rejects.toThrow(
+      /expected 1 vectors, got 0/,
+    );
     expect(chunksOf(DOC_ID)).toEqual([]);
   });
 
@@ -250,7 +256,10 @@ describe("syncApplication / ingestApplication", () => {
   it("reads the row when the job runs, so a later edit wins", async () => {
     fake.state.applications.set(APP_ID, app({ jdText: "v1 text" }));
     // The action saved v1, but the row was edited again before the after() job ran.
-    fake.state.applications.set(APP_ID, app({ jdText: "v2 text", updatedAt: new Date("2026-12-02T00:00:00Z") }));
+    fake.state.applications.set(
+      APP_ID,
+      app({ jdText: "v2 text", updatedAt: new Date("2026-12-02T00:00:00Z") }),
+    );
     await ingestApplication(APP_ID);
     expect(chunksOf(APP_ID, "APPLICATION_JD")[0]?.content).toContain("v2 text");
     expect(mockEmbeddings.texts.join()).not.toContain("v1 text");
@@ -303,7 +312,13 @@ describe("syncApplication / ingestApplication", () => {
 describe("index status", () => {
   const V1 = new Date("2026-12-01T00:00:00Z");
   const V2 = new Date("2026-12-02T00:00:00Z");
-  const app = (updatedAt: Date): AppRow => ({ company: "Acme", role: "Dev", jdText: "Go.", notes: null, updatedAt });
+  const app = (updatedAt: Date): AppRow => ({
+    company: "Acme",
+    role: "Dev",
+    jdText: "Go.",
+    notes: null,
+    updatedAt,
+  });
   const doc = (updatedAt: Date): DocRow => ({ title: "CV", content: "Go.", type: "CV", updatedAt });
 
   it("records the indexed version of an application and clears an old failure", async () => {
@@ -338,10 +353,18 @@ describe("index status", () => {
   });
 
   it.each([
-    ["application", () => fake.state.applications.set(APP_ID, app(V1)), () => ingestApplication(APP_ID),
-      () => fake.state.applications.get(APP_ID)],
-    ["document", () => fake.state.documents.set(DOC_ID, doc(V1)), () => ingestDocument(DOC_ID),
-      () => fake.state.documents.get(DOC_ID)],
+    [
+      "application",
+      () => fake.state.applications.set(APP_ID, app(V1)),
+      () => ingestApplication(APP_ID),
+      () => fake.state.applications.get(APP_ID),
+    ],
+    [
+      "document",
+      () => fake.state.documents.set(DOC_ID, doc(V1)),
+      () => ingestDocument(DOC_ID),
+      () => fake.state.documents.get(DOC_ID),
+    ],
   ] as const)("records a failed %s ingest", async (_kind, seed, run, read) => {
     seed();
     mockEmbeddings.failNext(new Error("ollama down"));
@@ -370,7 +393,12 @@ describe("index status", () => {
 
 describe("syncDocument / ingestDocument", () => {
   it("ingests a document with its header", async () => {
-    fake.state.documents.set(DOC_ID, { title: "My CV", content: "Ten years of Go.", type: "CV", updatedAt: new Date() });
+    fake.state.documents.set(DOC_ID, {
+      title: "My CV",
+      content: "Ten years of Go.",
+      type: "CV",
+      updatedAt: new Date(),
+    });
     await syncDocument(DOC_ID);
     expect(chunksOf(DOC_ID)[0]?.content).toBe("Document: My CV | Type: CV\n\nTen years of Go.");
   });
@@ -387,6 +415,10 @@ describe("syncDocument / ingestDocument", () => {
     fake.state.documents.set(DOC_ID, { title: "N", content: "x", type: "NOTE", updatedAt: new Date() });
     mockEmbeddings.failNext(new Error("boom"));
     await expect(ingestDocument(DOC_ID)).resolves.toBeUndefined();
-    expect(errorSpy).toHaveBeenCalledWith("[rag] ingest failed", { source: "document", id: DOC_ID, error: "boom" });
+    expect(errorSpy).toHaveBeenCalledWith("[rag] ingest failed", {
+      source: "document",
+      id: DOC_ID,
+      error: "boom",
+    });
   });
 });

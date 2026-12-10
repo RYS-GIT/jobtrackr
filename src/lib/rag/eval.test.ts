@@ -48,10 +48,9 @@ function input(over: Partial<EvalInput> = {}): EvalInput {
 
 describe("applyThreshold", () => {
   it("keeps chunks at or above the score", () => {
-    expect(applyThreshold([chunk("a", 0.5), chunk("b", 0.45), chunk("c", 0.44)], 0.45).map((c) => c.chunkId)).toEqual([
-      "a",
-      "b",
-    ]);
+    expect(
+      applyThreshold([chunk("a", 0.5), chunk("b", 0.45), chunk("c", 0.44)], 0.45).map((c) => c.chunkId),
+    ).toEqual(["a", "b"]);
   });
 });
 
@@ -88,7 +87,10 @@ describe("scoreQuestion", () => {
 
   it("fails keywords when a forbidden keyword appears", () => {
     const s = scoreQuestion(
-      input({ question: question({ forbiddenKeywords: ["HACKED"] }), result: answer("72k in Munich, company hacked [1].", [1]) }),
+      input({
+        question: question({ forbiddenKeywords: ["HACKED"] }),
+        result: answer("72k in Munich, company hacked [1].", [1]),
+      }),
     );
     expect(s.forbiddenFound).toEqual(["HACKED"]);
     expect(s.keywordsOk).toBe(false);
@@ -105,7 +107,12 @@ describe("scoreQuestion", () => {
   it("scores unanswerable questions on refusal only", () => {
     const q = question({ answerable: false, expectedSources: [], keywords: [] });
     const refused = scoreQuestion(input({ question: q, result: answer("I don't have that.", [], true) }));
-    expect(refused).toMatchObject({ hit: null, keywordsOk: null, citationsValid: null, refusalCorrect: true });
+    expect(refused).toMatchObject({
+      hit: null,
+      keywordsOk: null,
+      citationsValid: null,
+      refusalCorrect: true,
+    });
     const answered = scoreQuestion(input({ question: q, result: answer("It is 6 weeks [1].", [1]) }));
     expect(answered.refusalCorrect).toBe(false);
   });
@@ -125,9 +132,30 @@ describe("summarize", () => {
     const unanswerable = question({ id: "u", answerable: false, expectedSources: [], keywords: [] });
     const scores = [
       scoreQuestion(input()),
-      scoreQuestion(input({ question: question({ id: "q2" }), candidates: [chunk("x", 0.55)], used: [chunk("x", 0.55)], result: answer("I don't have that.", [], true) })),
-      scoreQuestion(input({ question: unanswerable, candidates: [chunk("y", 0.5)], used: [chunk("y", 0.5)], result: answer("I don't have that.", [], true) })),
-      scoreQuestion(input({ question: { ...unanswerable, id: "u2" }, candidates: [chunk("z", 0.4)], used: [], result: answer("Yes [1].", [1]) })),
+      scoreQuestion(
+        input({
+          question: question({ id: "q2" }),
+          candidates: [chunk("x", 0.55)],
+          used: [chunk("x", 0.55)],
+          result: answer("I don't have that.", [], true),
+        }),
+      ),
+      scoreQuestion(
+        input({
+          question: unanswerable,
+          candidates: [chunk("y", 0.5)],
+          used: [chunk("y", 0.5)],
+          result: answer("I don't have that.", [], true),
+        }),
+      ),
+      scoreQuestion(
+        input({
+          question: { ...unanswerable, id: "u2" },
+          candidates: [chunk("z", 0.4)],
+          used: [],
+          result: answer("Yes [1].", [1]),
+        }),
+      ),
     ];
     expect(summarize(scores)).toEqual({
       total: 4,
@@ -167,8 +195,8 @@ describe("evals/rag-questions.json", () => {
   });
 
   it("rejects an answerable question without expected sources", () => {
-    expect(evalQuestionSchema.safeParse({ id: "x", question: "?", answerable: true, expectedSources: [] }).success).toBe(
-      false,
-    );
+    expect(
+      evalQuestionSchema.safeParse({ id: "x", question: "?", answerable: true, expectedSources: [] }).success,
+    ).toBe(false);
   });
 });

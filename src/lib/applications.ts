@@ -1,9 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
-import {
-  applicationStatusSchema,
-  type ApplicationFilters,
-  type ApplicationStatus,
-} from "./schemas";
+import { applicationStatusSchema, type ApplicationFilters, type ApplicationStatus } from "./schemas";
 
 // Pure helpers. Dates are compared as UTC calendar days, matching how
 // `appliedOn` (@db.Date) is stored. Callers pass `today`; nothing here reads the clock.
@@ -14,9 +10,7 @@ export const FOLLOW_UP_AFTER_DAYS = 7;
 export const RECENT_DAYS = 7;
 
 function utcDayNumber(date: Date): number {
-  return Math.floor(
-    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) / MS_PER_DAY,
-  );
+  return Math.floor(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) / MS_PER_DAY);
 }
 
 /** Whole UTC days from `from` to `to`; negative when `from` is later. */
@@ -39,8 +33,7 @@ export function needsFollowUp(
   today: Date,
 ): boolean {
   return (
-    application.status === "APPLIED" &&
-    daysBetweenUtc(application.appliedOn, today) >= FOLLOW_UP_AFTER_DAYS
+    application.status === "APPLIED" && daysBetweenUtc(application.appliedOn, today) >= FOLLOW_UP_AFTER_DAYS
   );
 }
 
@@ -64,9 +57,10 @@ export function followUpWhere(today: Date) {
 export function countByStatus(
   rows: ReadonlyArray<{ status: ApplicationStatus; count: number }>,
 ): Record<ApplicationStatus, number> {
-  const counts = Object.fromEntries(
-    applicationStatusSchema.options.map((status) => [status, 0]),
-  ) as Record<ApplicationStatus, number>;
+  const counts = Object.fromEntries(applicationStatusSchema.options.map((status) => [status, 0])) as Record<
+    ApplicationStatus,
+    number
+  >;
   for (const row of rows) {
     counts[row.status] += row.count;
   }

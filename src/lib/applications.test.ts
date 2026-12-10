@@ -32,9 +32,7 @@ describe("needsFollowUp", () => {
   });
 
   it("does not flag APPLIED at 6 days", () => {
-    expect(needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-12-03") }, today)).toBe(
-      false,
-    );
+    expect(needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-12-03") }, today)).toBe(false);
   });
 
   it("flags APPLIED at 30 days", () => {
@@ -50,41 +48,29 @@ describe("needsFollowUp", () => {
 
   it("works across a month boundary", () => {
     const earlyMonth = new Date("2026-12-03T08:00:00Z");
-    expect(needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-11-26") }, earlyMonth)).toBe(
-      true,
-    );
-    expect(needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-11-27") }, earlyMonth)).toBe(
-      false,
-    );
+    expect(needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-11-26") }, earlyMonth)).toBe(true);
+    expect(needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-11-27") }, earlyMonth)).toBe(false);
   });
 
   describe("time of day is ignored", () => {
     it("flags at 7 days when today is late in the UTC day", () => {
       const lateToday = new Date("2026-12-09T23:59:59Z");
-      expect(needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-12-02") }, lateToday)).toBe(
-        true,
-      );
+      expect(needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-12-02") }, lateToday)).toBe(true);
     });
 
     it("does not flag at 6 days when today is late in the UTC day", () => {
       const lateToday = new Date("2026-12-09T23:59:59Z");
-      expect(needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-12-03") }, lateToday)).toBe(
-        false,
-      );
+      expect(needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-12-03") }, lateToday)).toBe(false);
     });
 
     it("flags at 7 days when today is at the very start of the UTC day", () => {
       const earlyToday = new Date("2026-12-09T00:00:00Z");
-      expect(needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-12-02") }, earlyToday)).toBe(
-        true,
-      );
+      expect(needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-12-02") }, earlyToday)).toBe(true);
     });
 
     it("does not flag at 6 days when today is at the very start of the UTC day", () => {
       const earlyToday = new Date("2026-12-09T00:00:00Z");
-      expect(needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-12-03") }, earlyToday)).toBe(
-        false,
-      );
+      expect(needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-12-03") }, earlyToday)).toBe(false);
     });
 
     it("counts only the calendar day when appliedOn has a non-midnight time", () => {
@@ -105,29 +91,25 @@ describe("needsFollowUp", () => {
 
   describe("invalid dates", () => {
     it("returns false when appliedOn is an invalid Date", () => {
-      expect(needsFollowUp({ status: "APPLIED", appliedOn: new Date("invalid") }, today)).toBe(
-        false,
-      );
+      expect(needsFollowUp({ status: "APPLIED", appliedOn: new Date("invalid") }, today)).toBe(false);
     });
 
     it("returns false when today is an invalid Date", () => {
-      expect(
-        needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-11-01") }, new Date("invalid")),
-      ).toBe(false);
+      expect(needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-11-01") }, new Date("invalid"))).toBe(
+        false,
+      );
     });
   });
 
   describe("future appliedOn", () => {
     it("does not flag an application dated tomorrow", () => {
-      expect(needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-12-10") }, today)).toBe(
-        false,
-      );
+      expect(needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-12-10") }, today)).toBe(false);
     });
 
     it("does not flag an application dated later today", () => {
-      expect(
-        needsFollowUp({ status: "APPLIED", appliedOn: new Date("2026-12-09T23:00:00Z") }, today),
-      ).toBe(false);
+      expect(needsFollowUp({ status: "APPLIED", appliedOn: new Date("2026-12-09T23:00:00Z") }, today)).toBe(
+        false,
+      );
     });
   });
 });
@@ -157,9 +139,7 @@ describe("followUpWhere", () => {
     const boundary = followUpWhere(today).appliedOn;
     expect(boundary).toEqual({ lte: utcDay("2026-12-02") });
     expect(needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-12-02") }, today)).toBe(true);
-    expect(needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-12-03") }, today)).toBe(
-      false,
-    );
+    expect(needsFollowUp({ status: "APPLIED", appliedOn: utcDay("2026-12-03") }, today)).toBe(false);
   });
 });
 

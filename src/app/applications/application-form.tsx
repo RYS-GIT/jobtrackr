@@ -2,11 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import {
-  applicationStatusSchema,
-  type ApplicationFormState,
-  type ApplicationStatus,
-} from "@/lib/schemas";
+import { applicationStatusSchema, type ApplicationFormState, type ApplicationStatus } from "@/lib/schemas";
 
 export type ApplicationFormValues = {
   company: string;
@@ -35,7 +31,9 @@ export const AI_SUGGESTED_LABEL = "AI-suggested, check before saving";
 
 function AiHint({ show }: { show: boolean }) {
   if (!show) return null;
-  return <span className="ml-2 text-xs font-normal text-amber-700 dark:text-amber-400">{AI_SUGGESTED_LABEL}</span>;
+  return (
+    <span className="ml-2 text-xs font-normal text-amber-700 dark:text-amber-400">{AI_SUGGESTED_LABEL}</span>
+  );
 }
 
 function FieldError({ messages }: { messages?: string[] }) {
@@ -73,24 +71,14 @@ export function ApplicationForm({
         <label className="block text-sm font-medium">
           Role
           <AiHint show={aiSuggested.includes("role")} />
-          <input
-            name="role"
-            required
-            defaultValue={defaultValues?.role}
-            className={`${inputClass} mt-1`}
-          />
+          <input name="role" required defaultValue={defaultValues?.role} className={`${inputClass} mt-1`} />
           <FieldError messages={errors.role} />
         </label>
       </div>
 
       <label className="block text-sm font-medium">
         Job posting URL
-        <input
-          name="url"
-          type="url"
-          defaultValue={defaultValues?.url}
-          className={`${inputClass} mt-1`}
-        />
+        <input name="url" type="url" defaultValue={defaultValues?.url} className={`${inputClass} mt-1`} />
         <FieldError messages={errors.url} />
       </label>
 

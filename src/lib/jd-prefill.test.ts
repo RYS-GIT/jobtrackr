@@ -28,12 +28,20 @@ describe("mergePrefill", () => {
   });
 
   it("replaces a previous AI suggestion the user did not touch", () => {
-    const result = mergePrefill({ company: "Acme", role: "Dev" }, parse("Beta", "Lead"), parse("Acme", "Dev"));
+    const result = mergePrefill(
+      { company: "Acme", role: "Dev" },
+      parse("Beta", "Lead"),
+      parse("Acme", "Dev"),
+    );
     expect(result).toEqual({ company: "Beta", role: "Lead", aiSuggested: ["company", "role"] });
   });
 
   it("keeps a user edit made after the previous parse", () => {
-    const result = mergePrefill({ company: "Acme Inc", role: "Dev" }, parse("Beta", "Lead"), parse("Acme", "Dev"));
+    const result = mergePrefill(
+      { company: "Acme Inc", role: "Dev" },
+      parse("Beta", "Lead"),
+      parse("Acme", "Dev"),
+    );
     expect(result.company).toBe("Acme Inc");
     expect(result.role).toBe("Lead");
     expect(result.aiSuggested).toEqual(["role"]);

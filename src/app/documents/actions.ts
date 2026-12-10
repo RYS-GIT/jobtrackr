@@ -14,7 +14,10 @@ const LIST_PATH = "/documents";
 const SAVE_FAILED = "Couldn't save. Try again.";
 const DELETE_FAILED = "Couldn't delete. Try again.";
 
-export async function createDocument(_prev: DocumentFormState, formData: FormData): Promise<DocumentFormState> {
+export async function createDocument(
+  _prev: DocumentFormState,
+  formData: FormData,
+): Promise<DocumentFormState> {
   const parsed = documentInputSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
     return { errors: z.flattenError(parsed.error).fieldErrors };

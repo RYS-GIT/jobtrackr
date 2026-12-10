@@ -21,7 +21,10 @@ describe("askAction", () => {
   });
 
   it("passes errors through unchanged", async () => {
-    const error = { ok: false as const, message: "Couldn't reach the local AI. Is Ollama running? Start it and try again." };
+    const error = {
+      ok: false as const,
+      message: "Couldn't reach the local AI. Is Ollama running? Start it and try again.",
+    };
     askQuestion.mockResolvedValue(error);
     expect(await askAction("Is it remote?")).toEqual(error);
   });
@@ -33,7 +36,13 @@ describe("askAction", () => {
       refused: false,
       citedNumbers: [1],
       citations: [
-        { n: 1, label: "Norvale Systems — Backend", sourceType: "APPLICATION_JD", sourceId: "app1", href: "/applications/app1/edit" },
+        {
+          n: 1,
+          label: "Norvale Systems — Backend",
+          sourceType: "APPLICATION_JD",
+          sourceId: "app1",
+          href: "/applications/app1/edit",
+        },
       ],
       retrieved: [
         {
@@ -55,7 +64,13 @@ describe("askAction", () => {
       answer: "It pays 72k to 90k [1].",
       refused: false,
       citations: [
-        { n: 1, label: "Norvale Systems — Backend", sourceType: "APPLICATION_JD", sourceId: "app1", href: "/applications/app1/edit" },
+        {
+          n: 1,
+          label: "Norvale Systems — Backend",
+          sourceType: "APPLICATION_JD",
+          sourceId: "app1",
+          href: "/applications/app1/edit",
+        },
       ],
     });
     expect(result).not.toHaveProperty("retrieved");

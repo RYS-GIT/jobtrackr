@@ -19,7 +19,14 @@ vi.mock("./config", () => ({
   getAiConfig: () => ({ host: "http://x", llmModel: "test-model", embedModel: "e" }),
 }));
 
-import { complete, completeJson, DEFAULT_NUM_PREDICT, DEFAULT_TIMEOUT_MS, LlmJsonError, LlmUnavailableError } from "./llm";
+import {
+  complete,
+  completeJson,
+  DEFAULT_NUM_PREDICT,
+  DEFAULT_TIMEOUT_MS,
+  LlmJsonError,
+  LlmUnavailableError,
+} from "./llm";
 
 const schema = z.object({ title: z.string(), score: z.number() });
 
