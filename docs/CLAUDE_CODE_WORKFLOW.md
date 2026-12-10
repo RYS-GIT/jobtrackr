@@ -151,3 +151,16 @@ Both runs use the neutral-example prompt, 250/40 chunks, temperature 0 and seed 
 - The eval is at its ceiling: 16/16 on every metric, so it can only catch regressions until harder questions are added (for example more near-miss unanswerable questions like q16).
 - The threshold cannot catch unanswerable questions (see Threshold and the 16-question baseline above: q16 scores 0.805), so refusals rely on the model, not retrieval.
 - A fixed seed makes runs repeatable on this machine and model only; it does not make the answers better.
+
+## M10: CI
+
+- GitHub Actions on PRs and pushes to `main`: one `ubuntu-latest` job (free), no secrets, read-only permissions. Steps match `/ship-pr` step 3 (lint, `tsc --noEmit`, test, build), plus `npm ci`, `prisma generate` and `next typegen` (before `tsc`). Playwright e2e stays out because it needs a running Postgres, and the RAG eval because it needs Postgres and Ollama. CI uses Node 22 from `.nvmrc` (setup-node reads it); `engines` requires >=22.
+- CI needs a dummy `DATABASE_URL`: `npm ci` runs `prisma generate` (postinstall), and `prisma.config.ts` fails if it's unset; `db.ts` also throws at import. Nothing connects to it. Claude ran `npm run build` with `DATABASE_URL` pointing at a closed port: exit 0, no connection errors, because DB pages build as Partial Prerender. CI doesn't need a database.
+- From the `code-reviewer`, I applied `persist-credentials: false`, never cancelling runs on `main`, and a comment on the deliberate `prisma generate`. I skipped pinning actions to SHAs and switching to `npm run typecheck`, because `/ship-pr` calls `npx tsc --noEmit` directly.
+- The first CI run failed at `tsc`: `Cannot find name 'PageProps'` / `'LayoutProps'`. These types are generated into `.next/types`, which my machine had from earlier builds but a fresh checkout does not (`next-env.d.ts` is gitignored too). Fixed with `npx next typegen` before `tsc`. I confirmed it locally by removing `.next` and `next-env.d.ts`, then running typegen and tsc. Lesson: local checks can pass because of leftover generated files; CI is the first clean-state check.
+- The sandbox denied Claude's clean-state simulations (copying the repo without `.env`, cloning it, deleting `next-env.d.ts`), so I ran the clean-state test myself.
+
+### Known limitations
+- Locally, `npx tsc --noEmit` doesn't run `next typegen`, so `/ship-pr` can pass on stale `.next/types` that CI would reject. Option: make the `typecheck` script `next typegen && tsc --noEmit` and use it in `/ship-pr` and CI.
+- Actions are pinned to major tags (`@v4`), not commit SHAs.
+- No e2e or RAG eval in CI; run `npm run test:e2e` and `/rag-eval` locally.

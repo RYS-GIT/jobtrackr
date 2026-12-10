@@ -1,6 +1,6 @@
 # CI: lint, typecheck, unit tests and build on every PR and push to main.
 # Runs on a free GitHub-hosted Linux runner only. No secrets are used.
-# Left out on purpose: Playwright e2e and the RAG eval, which need Postgres and Ollama.
+# Left out on purpose: Playwright e2e (needs Postgres) and the RAG eval (needs Postgres and Ollama).
 # Tests mock the LLM, embeddings and DB, so no model or database is started here.
 name: CI
 
