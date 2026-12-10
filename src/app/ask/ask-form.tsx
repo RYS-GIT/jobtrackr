@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/field";
+import { LogoMark } from "@/components/ui/logo-mark";
 import { ASK_QUESTION_MAX_CHARS } from "@/lib/schemas";
 import { askAction, type AskActionResult } from "./actions";
 
@@ -32,10 +35,10 @@ export function AskForm() {
 
   return (
     <div>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className="rounded-card border border-line bg-surface p-5 shadow-xs">
         <label className="block text-sm font-medium">
           Your question
-          <textarea
+          <Textarea
             name="question"
             rows={3}
             maxLength={ASK_QUESTION_MAX_CHARS}
@@ -43,47 +46,47 @@ export function AskForm() {
             onChange={(e) => setQuestion(e.target.value)}
             disabled={pending}
             placeholder="e.g. What is the salary range for the Norvale role?"
-            className="mt-1 w-full rounded-md border border-zinc-300 bg-transparent px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none disabled:opacity-50 dark:border-zinc-700"
+            className="mt-1"
           />
         </label>
-        <div className="mt-2 flex items-center gap-3">
-          <button
-            type="submit"
-            disabled={pending || question.trim() === ""}
-            className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium disabled:opacity-50 dark:border-zinc-700"
-          >
+        <div className="mt-3 flex items-center gap-3">
+          <Button type="submit" disabled={pending || question.trim() === ""}>
             {pending ? "Thinking…" : "Ask"}
-          </button>
-          <p aria-live="polite" className="text-sm text-red-600">
+          </Button>
+          <p aria-live="polite" className="text-sm text-on-error-soft">
             {error}
           </p>
         </div>
       </form>
 
       <section aria-live="polite" aria-busy={pending} className="mt-8">
-        {pending && <p className="text-sm text-zinc-500">Searching your documents and writing an answer…</p>}
+        {pending && <p className="text-sm text-muted">Searching your documents and writing an answer…</p>}
         {answer && (
-          <>
-            <h2 className="mb-2 text-sm font-medium text-zinc-500">Answer</h2>
-            <p className="whitespace-pre-wrap rounded-md border border-zinc-200 p-4 text-sm dark:border-zinc-800">
-              {answer.answer}
-            </p>
-            {answer.citations.length > 0 && (
-              <>
-                <h2 className="mt-6 mb-2 text-sm font-medium text-zinc-500">Sources</h2>
-                <ol className="space-y-1 text-sm">
-                  {answer.citations.map((c) => (
-                    <li key={c.n}>
-                      <span className="mr-2 text-zinc-500">[{c.n}]</span>
-                      <Link href={c.href} className="hover:underline">
-                        {c.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
-              </>
-            )}
-          </>
+          <div className="flex items-start gap-3">
+            <LogoMark className="size-8" />
+            <div className="min-w-0 flex-1 rounded-card rounded-tl-none border border-line bg-surface p-5 shadow-xs">
+              <h2 className="mb-2 text-sm font-medium text-muted">Answer</h2>
+              <p className="whitespace-pre-wrap text-sm leading-relaxed">{answer.answer}</p>
+              {answer.citations.length > 0 && (
+                <div className="mt-4 border-t border-line pt-4">
+                  <h2 className="mb-2 text-sm font-medium text-muted">Sources</h2>
+                  <ol className="flex flex-wrap gap-2 text-sm">
+                    {answer.citations.map((c) => (
+                      <li
+                        key={c.n}
+                        className="flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-on-accent-soft"
+                      >
+                        <span className="font-semibold tabular-nums">[{c.n}]</span>
+                        <Link href={c.href} className="hover:underline">
+                          {c.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+            </div>
+          </div>
         )}
       </section>
     </div>

@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Card } from "@/components/ui/card";
+import { Page, PageHeader } from "@/components/ui/page";
 import { db } from "@/lib/db";
 import { documentIdSchema } from "@/lib/schemas";
 import { updateDocument } from "../../actions";
@@ -26,11 +28,13 @@ async function EditDocument({ params }: { params: Promise<{ id: string }> }) {
 
 export default function EditDocumentPage({ params }: PageProps<"/documents/[id]/edit">) {
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-10">
-      <h1 className="mb-6 text-2xl font-semibold">Edit document</h1>
-      <Suspense fallback={<p className="text-sm text-zinc-500">Loading…</p>}>
-        <EditDocument params={params} />
-      </Suspense>
-    </main>
+    <Page width="narrow">
+      <PageHeader title="Edit document" />
+      <Card className="p-5">
+        <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+          <EditDocument params={params} />
+        </Suspense>
+      </Card>
+    </Page>
   );
 }

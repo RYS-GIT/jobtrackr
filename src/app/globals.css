@@ -1,26 +1,88 @@
 @import "tailwindcss";
 
+/* Design tokens. Every text/background pair meets WCAG AA (4.5:1); control borders meet 3:1. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+
+  --background: #fafafa;
+  --foreground: #18181b;
+  --surface: #ffffff;
+  --muted: #52525b;
+  --line: #e4e4e7;
+  --control: #71717a;
+  --accent: #4f46e5;
+  --on-accent: #ffffff;
+  --accent-soft: #eef2ff;
+  --on-accent-soft: #3730a3;
+  --neutral-soft: #f4f4f5;
+  --success-soft: #dcfce7;
+  --on-success-soft: #166534;
+  --warning-soft: #fef3c7;
+  --on-warning-soft: #92400e;
+  --error-soft: #fee2e2;
+  --on-error-soft: #991b1b;
+  /* Stroke matches --muted; a data URI can't read CSS variables. */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2352525b' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #09090b;
+    --foreground: #f4f4f5;
+    --surface: #18181b;
+    --muted: #a1a1aa;
+    --line: #27272a;
+    --control: #71717a;
+    --accent: #a5b4fc;
+    --on-accent: #1e1b4b;
+    --accent-soft: #1e1b4b;
+    --on-accent-soft: #c7d2fe;
+    --neutral-soft: #27272a;
+    --success-soft: #052e16;
+    --on-success-soft: #86efac;
+    --warning-soft: #451a03;
+    --on-warning-soft: #fcd34d;
+    --error-soft: #450a0a;
+    --on-error-soft: #fca5a5;
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a1a1aa' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent-soft: var(--on-accent-soft);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-success-soft: var(--success-soft);
+  --color-on-success-soft: var(--on-success-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-on-warning-soft: var(--on-warning-soft);
+  --color-error-soft: var(--error-soft);
+  --color-on-error-soft: var(--on-error-soft);
+
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), system-ui, sans-serif;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }

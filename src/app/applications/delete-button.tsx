@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
+import { Button } from "@/components/ui/button";
 import { deleteApplication } from "./actions";
 
 type DeleteButtonProps = {
@@ -11,13 +12,9 @@ type DeleteButtonProps = {
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="text-sm text-red-600 hover:underline disabled:opacity-50"
-    >
+    <Button type="submit" variant="danger" disabled={pending} className="px-3! py-1!">
       {pending ? "Deleting…" : "Delete"}
-    </button>
+    </Button>
   );
 }
 

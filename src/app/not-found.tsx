@@ -1,21 +1,22 @@
 import Link from "next/link";
+import { Page, PageHeader } from "@/components/ui/page";
 
 // Default export is required by Next.js for not-found pages.
 export default function NotFound() {
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-10">
-      <h1 className="mb-2 text-2xl font-semibold">Not found</h1>
-      <p className="mb-6 text-sm text-zinc-500">
+    <Page>
+      <PageHeader title="Not found" />
+      <p className="mb-6 text-sm text-muted">
         That page or item doesn&apos;t exist. It may have been deleted.
       </p>
       <div className="flex gap-4 text-sm">
-        <Link href="/applications" className="font-medium underline">
+        <Link href="/applications" className="font-medium text-accent underline">
           Applications
         </Link>
-        <Link href="/documents" className="font-medium underline">
+        <Link href="/documents" className="font-medium text-accent underline">
           Documents
         </Link>
       </div>
-    </main>
+    </Page>
   );
 }

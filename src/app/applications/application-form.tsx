@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { Button } from "@/components/ui/button";
+import { FieldError, Input, Select, Textarea } from "@/components/ui/field";
 import { applicationStatusSchema, type ApplicationFormState, type ApplicationStatus } from "@/lib/schemas";
 
 export type ApplicationFormValues = {
@@ -24,21 +26,11 @@ type ApplicationFormProps = {
   submitLabel: string;
 };
 
-const inputClass =
-  "w-full rounded-md border border-zinc-300 bg-transparent px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700";
-
 export const AI_SUGGESTED_LABEL = "AI-suggested, check before saving";
 
 function AiHint({ show }: { show: boolean }) {
   if (!show) return null;
-  return (
-    <span className="ml-2 text-xs font-normal text-amber-700 dark:text-amber-400">{AI_SUGGESTED_LABEL}</span>
-  );
-}
-
-function FieldError({ messages }: { messages?: string[] }) {
-  if (!messages?.length) return null;
-  return <p className="mt-1 text-sm text-red-600">{messages[0]}</p>;
+  return <span className="ml-2 text-xs font-normal text-on-warning-soft">{AI_SUGGESTED_LABEL}</span>;
 }
 
 export function ApplicationForm({
@@ -60,93 +52,65 @@ export function ApplicationForm({
         <label className="block text-sm font-medium">
           Company
           <AiHint show={aiSuggested.includes("company")} />
-          <input
-            name="company"
-            required
-            defaultValue={defaultValues?.company}
-            className={`${inputClass} mt-1`}
-          />
+          <Input name="company" required defaultValue={defaultValues?.company} className="mt-1" />
           <FieldError messages={errors.company} />
         </label>
         <label className="block text-sm font-medium">
           Role
           <AiHint show={aiSuggested.includes("role")} />
-          <input name="role" required defaultValue={defaultValues?.role} className={`${inputClass} mt-1`} />
+          <Input name="role" required defaultValue={defaultValues?.role} className="mt-1" />
           <FieldError messages={errors.role} />
         </label>
       </div>
 
       <label className="block text-sm font-medium">
         Job posting URL
-        <input name="url" type="url" defaultValue={defaultValues?.url} className={`${inputClass} mt-1`} />
+        <Input name="url" type="url" defaultValue={defaultValues?.url} className="mt-1" />
         <FieldError messages={errors.url} />
       </label>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-medium">
           Applied on
-          <input
-            name="appliedOn"
-            type="date"
-            defaultValue={defaultValues?.appliedOn}
-            className={`${inputClass} mt-1`}
-          />
+          <Input name="appliedOn" type="date" defaultValue={defaultValues?.appliedOn} className="mt-1" />
           <FieldError messages={errors.appliedOn} />
         </label>
         <label className="block text-sm font-medium">
           Status
-          <select
-            name="status"
-            defaultValue={defaultValues?.status ?? "APPLIED"}
-            className={`${inputClass} mt-1`}
-          >
+          <Select name="status" defaultValue={defaultValues?.status ?? "APPLIED"} className="mt-1">
             {applicationStatusSchema.options.map((status) => (
               <option key={status} value={status}>
                 {status.charAt(0) + status.slice(1).toLowerCase()}
               </option>
             ))}
-          </select>
+          </Select>
           <FieldError messages={errors.status} />
         </label>
       </div>
 
       <label className="block text-sm font-medium">
         Job description
-        <textarea
-          name="jdText"
-          rows={6}
-          defaultValue={defaultValues?.jdText}
-          className={`${inputClass} mt-1`}
-        />
+        <Textarea name="jdText" rows={6} defaultValue={defaultValues?.jdText} className="mt-1" />
         <FieldError messages={errors.jdText} />
       </label>
 
       <label className="block text-sm font-medium">
         Notes
-        <textarea
-          name="notes"
-          rows={3}
-          defaultValue={defaultValues?.notes}
-          className={`${inputClass} mt-1`}
-        />
+        <Textarea name="notes" rows={3} defaultValue={defaultValues?.notes} className="mt-1" />
         <FieldError messages={errors.notes} />
       </label>
 
       {state.message && (
-        <p aria-live="polite" className="text-sm text-red-600">
+        <p aria-live="polite" className="text-sm text-on-error-soft">
           {state.message}
         </p>
       )}
 
       <div className="flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background disabled:opacity-50"
-        >
+        <Button type="submit" disabled={pending}>
           {pending ? "Saving…" : submitLabel}
-        </button>
-        <Link href="/applications" className="text-sm text-zinc-600 hover:underline dark:text-zinc-400">
+        </Button>
+        <Link href="/applications" className="text-sm font-medium text-muted hover:underline">
           Cancel
         </Link>
       </div>
