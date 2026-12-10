@@ -18,22 +18,22 @@ function SkillList({ label, skills }: { label: string; skills: string[] }) {
   return (
     <div>
       <dt className="font-medium">{label}</dt>
-      <dd className="text-zinc-600 dark:text-zinc-400">{skills.length ? skills.join(", ") : "—"}</dd>
+      <dd className="text-muted">{skills.length ? skills.join(", ") : "—"}</dd>
     </div>
   );
 }
 
 function ParsedSummary({ data }: { data: JdParsed }) {
   return (
-    <dl className="mb-6 grid gap-3 rounded-md bg-zinc-50 p-4 text-sm sm:grid-cols-2 dark:bg-zinc-900">
-      <p className="text-xs text-amber-700 sm:col-span-2 dark:text-amber-400">{AI_SUGGESTED_LABEL}</p>
+    <dl className="mb-6 grid gap-3 rounded-card border border-line bg-neutral-soft p-5 text-sm sm:grid-cols-2">
+      <p className="text-xs text-on-warning-soft sm:col-span-2">{AI_SUGGESTED_LABEL}</p>
       <div>
         <dt className="font-medium">Location</dt>
-        <dd className="text-zinc-600 dark:text-zinc-400">{data.location ?? "—"}</dd>
+        <dd className="text-muted">{data.location ?? "—"}</dd>
       </div>
       <div>
         <dt className="font-medium">Seniority</dt>
-        <dd className="text-zinc-600 dark:text-zinc-400">{data.seniority ?? "—"}</dd>
+        <dd className="text-muted">{data.seniority ?? "—"}</dd>
       </div>
       <SkillList label="Required skills" skills={data.requiredSkills} />
       <SkillList label="Nice to have" skills={data.niceToHaveSkills} />
@@ -91,7 +91,7 @@ export function NewApplication() {
     <>
       <JdPaste onParsed={handleParsed} />
       {parsed && <ParsedSummary data={parsed.data} />}
-      <div ref={formContainer}>
+      <div ref={formContainer} className="rounded-card border border-line bg-surface p-5 shadow-xs">
         {/* Uncontrolled inputs ignore new defaultValues: remount the form after each parse. */}
         <ApplicationForm
           key={parsed?.version ?? 0}

@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Card } from "@/components/ui/card";
+import { Page, PageHeader } from "@/components/ui/page";
 import { db } from "@/lib/db";
 import { applicationIdSchema } from "@/lib/schemas";
 import { updateApplication } from "../../actions";
@@ -35,11 +37,13 @@ async function EditApplication({ params }: { params: Promise<{ id: string }> }) 
 
 export default function EditApplicationPage({ params }: PageProps<"/applications/[id]/edit">) {
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-10">
-      <h1 className="mb-6 text-2xl font-semibold">Edit application</h1>
-      <Suspense fallback={<p className="text-sm text-zinc-500">Loading…</p>}>
-        <EditApplication params={params} />
-      </Suspense>
-    </main>
+    <Page width="narrow">
+      <PageHeader title="Edit application" />
+      <Card className="p-5">
+        <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+          <EditApplication params={params} />
+        </Suspense>
+      </Card>
+    </Page>
   );
 }

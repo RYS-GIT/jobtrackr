@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { Button } from "@/components/ui/button";
+import { FieldError, Input, Select, Textarea } from "@/components/ui/field";
 import {
   DOCUMENT_CONTENT_MAX_CHARS,
   DOCUMENT_TITLE_MAX_CHARS,
@@ -21,14 +23,6 @@ type DocumentFormProps = {
   submitLabel: string;
 };
 
-const inputClass =
-  "w-full rounded-md border border-zinc-300 bg-transparent px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700";
-
-function FieldError({ messages }: { messages?: string[] }) {
-  if (!messages?.length) return null;
-  return <p className="mt-1 text-sm text-red-600">{messages[0]}</p>;
-}
-
 export function DocumentForm({ action, defaultValues, submitLabel }: DocumentFormProps) {
   const [state, formAction, pending] = useActionState(action, {});
   const errors = state.errors ?? {};
@@ -38,54 +32,50 @@ export function DocumentForm({ action, defaultValues, submitLabel }: DocumentFor
       <div className="grid gap-4 sm:grid-cols-[1fr_10rem]">
         <label className="block text-sm font-medium">
           Title
-          <input
+          <Input
             name="title"
             required
             maxLength={DOCUMENT_TITLE_MAX_CHARS}
             defaultValue={defaultValues?.title}
-            className={`${inputClass} mt-1`}
+            className="mt-1"
           />
           <FieldError messages={errors.title} />
         </label>
         <label className="block text-sm font-medium">
           Type
-          <select name="type" defaultValue={defaultValues?.type ?? "NOTE"} className={`${inputClass} mt-1`}>
+          <Select name="type" defaultValue={defaultValues?.type ?? "NOTE"} className="mt-1">
             <option value="CV">CV</option>
             <option value="NOTE">Note</option>
-          </select>
+          </Select>
           <FieldError messages={errors.type} />
         </label>
       </div>
 
       <label className="block text-sm font-medium">
         Content
-        <textarea
+        <Textarea
           name="content"
           required
           rows={18}
           maxLength={DOCUMENT_CONTENT_MAX_CHARS}
           defaultValue={defaultValues?.content}
           placeholder="Paste your CV or notes here. Separate sections with a blank line."
-          className={`${inputClass} mt-1 font-mono`}
+          className="mt-1 font-mono"
         />
         <FieldError messages={errors.content} />
       </label>
 
       {state.message && (
-        <p aria-live="polite" className="text-sm text-red-600">
+        <p aria-live="polite" className="text-sm text-on-error-soft">
           {state.message}
         </p>
       )}
 
       <div className="flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background disabled:opacity-50"
-        >
+        <Button type="submit" disabled={pending}>
           {pending ? "Saving…" : submitLabel}
-        </button>
-        <Link href="/documents" className="text-sm text-zinc-600 hover:underline dark:text-zinc-400">
+        </Button>
+        <Link href="/documents" className="text-sm font-medium text-muted hover:underline">
           Cancel
         </Link>
       </div>
