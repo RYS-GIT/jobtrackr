@@ -115,3 +115,28 @@ describe("deleteDocument", () => {
     expect(mocks.db.$transaction).not.toHaveBeenCalled();
   });
 });
+
+describe("database failures", () => {
+  const DB_ERROR = new Error("connect ECONNREFUSED 127.0.0.1:5432 secret-cv");
+
+  it.each([
+    ["create", () => createDocument({}, form({ title: "T", content: "x" })), "create"],
+    ["update", () => updateDocument(ID, {}, form({ title: "T", content: "x" })), "updateMany"],
+  ] as const)("returns a generic message when %s fails", async (_name, run, method) => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.db.document[method].mockRejectedValueOnce(DB_ERROR);
+    const state = await run();
+    expect(state).toEqual({ message: "Couldn't save. Try again." });
+    expect(redirect).not.toHaveBeenCalled();
+    expect(mocks.afterCallbacks).toHaveLength(0);
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+    errorSpy.mockRestore();
+  });
+
+  it("throws a generic error when delete fails", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.db.$transaction.mockRejectedValueOnce(DB_ERROR);
+    await expect(deleteDocument(ID)).rejects.toThrow(/^Couldn't delete\. Try again\.$/);
+    errorSpy.mockRestore();
+  });
+});

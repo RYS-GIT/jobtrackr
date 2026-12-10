@@ -5,6 +5,7 @@ import { ChunkSourceType } from "@/generated/prisma/enums";
 import { getAiConfig } from "@/lib/ai/config";
 import { EmbeddingShapeError, embed } from "@/lib/ai/embeddings";
 import { db } from "@/lib/db";
+import { errorSummary } from "@/lib/log";
 import { buildChunkHeader, chunkText, withHeader } from "./chunk";
 
 type Tx = Prisma.TransactionClient;
@@ -149,13 +150,9 @@ export async function syncDocument(id: string): Promise<IngestResult> {
   });
 }
 
-const MAX_LOGGED_ERROR_CHARS = 200;
-
-// Never log chunk content: it holds CV and JD text. The message is capped because a database error
-// can echo the query parameters, which include the chunk text.
+// Never log chunk content: it holds CV and JD text. errorSummary caps the message.
 function logFailure(source: "application" | "document", id: string, err: unknown): void {
-  const message = err instanceof Error ? err.message : String(err);
-  console.error("[rag] ingest failed", { source, id, error: message.slice(0, MAX_LOGGED_ERROR_CHARS) });
+  console.error("[rag] ingest failed", { source, id, error: errorSummary(err) });
 }
 
 /** For server actions: never throws, so a save succeeds even when Ollama is down. */

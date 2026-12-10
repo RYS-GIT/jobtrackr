@@ -2,6 +2,7 @@
 import "dotenv/config";
 import { getAiConfig } from "../src/lib/ai/config";
 import { db } from "../src/lib/db";
+import { errorSummary } from "../src/lib/log";
 import { APPLICATION_SOURCE_TYPES, syncApplication, syncDocument, type IngestResult } from "../src/lib/rag/ingest";
 
 type Source = { kind: "application" | "document"; id: string; sync: (id: string) => Promise<IngestResult> };
@@ -44,8 +45,8 @@ async function main(): Promise<void> {
       console.log(`[${i + 1}/${sources.length}] ${source.kind} ${source.id}: ${r.total} chunks (${r.embedded} embedded)`);
     } catch (err) {
       totals.failed++;
-      // Message only: never print chunk content.
-      console.error(`[${i + 1}/${sources.length}] ${source.kind} ${source.id} FAILED: ${err instanceof Error ? err.message : String(err)}`);
+      // Capped message only: never print chunk content.
+      console.error(`[${i + 1}/${sources.length}] ${source.kind} ${source.id} FAILED: ${errorSummary(err)}`);
     }
   }
 
@@ -59,7 +60,7 @@ async function main(): Promise<void> {
 
 main()
   .catch((err: unknown) => {
-    console.error(err instanceof Error ? err.message : err);
+    console.error(errorSummary(err));
     process.exitCode = 1;
   })
   .finally(() => db.$disconnect());

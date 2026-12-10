@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  APPLICATION_NAME_MAX_CHARS,
+  APPLICATION_NOTES_MAX_CHARS,
+  APPLICATION_URL_MAX_CHARS,
   applicationFiltersSchema,
   applicationIdSchema,
   applicationInputSchema,
   JD_PARSED_MAX_CHARS,
+  JD_TEXT_MAX_CHARS,
   jdParsedSchema,
   jdTextInputSchema,
 } from "./schemas";
@@ -109,6 +113,35 @@ describe("applicationInputSchema", () => {
     expect(
       applicationInputSchema.safeParse({ company: "Acme", role: "Dev", url: "nope" }).success,
     ).toBe(false);
+  });
+
+  it.each(["javascript:alert(1)", "data:text/html,<script>alert(1)</script>", "ftp://acme.example/jd"])(
+    "rejects non-http(s) url %j",
+    (url) => {
+      expect(applicationInputSchema.safeParse({ company: "Acme", role: "Dev", url }).success).toBe(false);
+    },
+  );
+
+  it("accepts http and https urls", () => {
+    for (const url of ["http://acme.example", "HTTPS://acme.example/jobs?id=1"]) {
+      expect(applicationInputSchema.safeParse({ company: "Acme", role: "Dev", url }).success).toBe(true);
+    }
+  });
+
+  it.each([
+    ["company", APPLICATION_NAME_MAX_CHARS],
+    ["role", APPLICATION_NAME_MAX_CHARS],
+    ["jdText", JD_TEXT_MAX_CHARS],
+    ["notes", APPLICATION_NOTES_MAX_CHARS],
+  ] as const)("caps %s at %i characters", (field, max) => {
+    const base = { company: "Acme", role: "Dev" };
+    expect(applicationInputSchema.safeParse({ ...base, [field]: "x".repeat(max) }).success).toBe(true);
+    expect(applicationInputSchema.safeParse({ ...base, [field]: "x".repeat(max + 1) }).success).toBe(false);
+  });
+
+  it("caps url length", () => {
+    const url = `https://acme.example/${"a".repeat(APPLICATION_URL_MAX_CHARS)}`;
+    expect(applicationInputSchema.safeParse({ company: "Acme", role: "Dev", url }).success).toBe(false);
   });
 
   it("turns empty optional form fields into undefined", () => {

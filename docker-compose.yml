@@ -8,7 +8,8 @@ services:
       POSTGRES_PASSWORD: jobtrackr
       POSTGRES_DB: jobtrackr
     ports:
-      - "5432:5432"
+      # Localhost only: the dev password is fixed and the data holds CVs.
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:

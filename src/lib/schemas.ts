@@ -82,14 +82,31 @@ function parseJsonField(value: unknown): unknown {
   }
 }
 
+export const APPLICATION_NAME_MAX_CHARS = 200;
+export const APPLICATION_URL_MAX_CHARS = 2048;
+export const APPLICATION_NOTES_MAX_CHARS = 50_000;
+
 export const applicationInputSchema = z.object({
-  company: z.string().trim().min(1, "Company is required"),
-  role: z.string().trim().min(1, "Role is required"),
-  url: z.preprocess(blankToUndefined, z.url("Enter a valid URL").optional()),
+  company: z.string().trim().min(1, "Company is required").max(APPLICATION_NAME_MAX_CHARS, "Company is too long"),
+  role: z.string().trim().min(1, "Role is required").max(APPLICATION_NAME_MAX_CHARS, "Role is too long"),
+  // http(s) only, so the value is safe to render as a link later.
+  url: z.preprocess(
+    blankToUndefined,
+    z
+      .url({ protocol: /^https?$/, error: "Enter a valid http(s) URL" })
+      .max(APPLICATION_URL_MAX_CHARS, "URL is too long")
+      .optional(),
+  ),
   appliedOn: z.preprocess(blankToUndefined, z.coerce.date("Enter a valid date").optional()),
   status: applicationStatusSchema.default("APPLIED"),
-  jdText: z.preprocess(blankToUndefined, z.string().trim().optional()),
-  notes: z.preprocess(blankToUndefined, z.string().trim().optional()),
+  jdText: z.preprocess(
+    blankToUndefined,
+    z.string().trim().max(JD_TEXT_MAX_CHARS, "Job description is too long").optional(),
+  ),
+  notes: z.preprocess(
+    blankToUndefined,
+    z.string().trim().max(APPLICATION_NOTES_MAX_CHARS, "Notes are too long").optional(),
+  ),
   jdParsed: z.preprocess(parseJsonField, jdParsedSchema.optional()),
 });
 
