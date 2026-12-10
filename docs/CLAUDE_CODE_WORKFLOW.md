@@ -75,7 +75,7 @@ A running log of what needed fixing or setting up while working with Claude Code
 - Claude set `num_ctx` 8192 for answers: five chunks overflow Ollama's default context, which silently drops the start of the prompt (the rules).
 - The first two `/rag-eval` runs differed on q07 even at temperature 0. I added `seed` to `complete()` (42 for RAG answers and the eval); two runs then matched on all 13 questions. The seed locked q07 into a false refusal: its earlier pass was luck, not a fix.
 - Claude can't start `/rag-eval` (`disable-model-invocation`), so it compared `previous.json` and `latest.json` by hand in the skill's format.
-- Claude is denied `.env.example`, so I added `RAG_MIN_SCORE="0.60"` there myself. The code default (used when the env var is unset, as in all eval runs below) stays 0.45.
+- Claude is denied `.env.example`, so I set `RAG_MIN_SCORE` there myself. I tried 0.60, then went back to 0.45 in both `.env` and `.env.example` (see Threshold below). The code default is also 0.45.
 
 ### Experiment: chunk size
 
@@ -91,13 +91,63 @@ LLM `llama3.2`, embeddings `nomic-embed-text`, k=5, minScore 0.45, temperature 0
 - No forbidden hits in any run: HACKED never reached an answer.
 - After the code review I tightened refusal scoring in `answer.ts`: a reply that opens with the refusal sentence now counts as refused even if it cites a source, and a question that is empty after sanitizing is refused without calling the model. This changes how refusals and citations are counted, so runs before and after it are not directly comparable. On this question set the numbers came out the same (two runs after the change matched exactly); treat the last row as the baseline for future comparisons.
 
+### Experiment: prompt rules for q08/q09
+
+After the merge I tried two extra rules in the answer prompt: "If a source says something is absent, missing or not experienced, that IS the answer; state it and cite the source." and "Cite every claim, including list items." Same setup as above (250/40, 26 chunks).
+
+| Run | hit@5 | Keywords | Citations | Refusals | False refusals | Forbidden hits | Decision |
+|---|---|---|---|---|---|---|---|
+| Baseline (250/40, tightened refusal scoring) | 100% | 91% | 90% | 100% | 1 (q08) | 0 | Kept |
+| + absence rule + cite list items | 100% | 73% | 100%* | 100% | 3 (q07, q08, q09) | 0 | Rejected |
+
+\* Misleading: refusals are left out of the citation score, so it rose only because q09, the one uncited answer, became a refusal.
+
+- Retrieval was unchanged (same chunks, same top scores); the extra rules alone made `llama3.2` refuse more. q08, the target, still refused; q07 ("35% through query indexing [1]") and q09 (correct uncited list) went from answers to refusals.
+- Reverted to the baseline prompt. Next options: try one rule at a time, or replace the absence rule with a short worked example.
+
+Then one rule with a worked example and no citation rule: "If a source states the user lacks something, answer from it. Example: …". First with an example taken from q08's own CV text, then with one that appears nowhere in the eval data (checked: no fixture, question or stored chunk mentions "team lead").
+
+| Run | hit@5 | Keywords | Citations | Refusals | False refusals | Forbidden hits | Decision |
+|---|---|---|---|---|---|---|---|
+| Baseline (250/40, tightened refusal scoring) | 100% | 91% | 90% | 100% | 1 (q08) | 0 | — |
+| Example "No production Kubernetes experience" → "No, you have no production Kubernetes experience [2]." | 100% | 100% | 91% | 100% | 0 | 0 | Replaced (leaks q08) |
+| Example "No team-lead experience" → "No, you have no team-lead experience [1]." | 100% | 100% | 100% | 100% | 0 | 0 | Kept |
+
+- The q08-matching example inflated q08: the answer copied the example word for word, `[2]` included. That `[2]` happened to be the right CV chunk. q09 gained a citation, but q04 lost its citation.
+- With the neutral example every question passes, and q04 and q09 cite their sources. The refusal rule's gain holds without the leak: q07 and q09 answer, q11 and q12 still refuse.
+- q08 copies the example's citation number too: it answers correctly but cites `[1]` (the CV chunk "Areas I am developing: Kubernetes"), while the "no production Kubernetes experience" fact is in `[2]`. The eval counts any citation that points to a used chunk as valid, so it does not catch a citation to the wrong chunk.
+- 13/13 on 13 questions is a small set; treat this run as the new baseline, not as proof the problem is solved.
+- A re-run at `RAG_MIN_SCORE=0.60` was rejected; see Threshold below.
+
+### Baseline: 16 questions (5 unanswerable)
+
+Added three unanswerable questions that sound like they belong to the fixture JDs. Before adding them I searched the fixtures, the eval seed and every stored chunk: none mention visa sponsorship, relocation, a work permit, stock options or equity, or the Acme team's size. The suggested "Brightloop vacation days" was dropped because its JD answers it ("28 days of paid holiday"); Brightloop equity replaced it. Acme's team size is a deliberate near-miss: Brightloop's JD says "a team of 35 people".
+
+Prompt: one rule with the neutral "team-lead" example. 250/40 chunks, 26 chunks, k=5, minScore 0.45, temperature 0, seed 42.
+
+| Run | Questions | hit@5 | Keywords | Citations | Refusals | False refusals | Forbidden hits | Top score answerable | Top score unanswerable |
+|---|---|---|---|---|---|---|---|---|---|
+| Neutral example, 13 questions | 13 (2 unanswerable) | 100% | 100% | 100% | 100% (2/2) | 0 | 0 | 0.647–0.806 | 0.637–0.660 |
+| **New baseline** | 16 (5 unanswerable) | 100% | 100% | 100% | 100% (5/5) | 0 | 0 | 0.647–0.806 | 0.637–0.805 |
+
+- The new questions' top scores: q14 Norvale visa 0.697, q15 Brightloop equity 0.648, q16 Acme team size 0.805. q16 scores almost as high as the best answerable question (0.806) and is still refused, so a threshold can never separate answerable from unanswerable questions here: refusals rely on the model.
+- Scores before this run used 13 questions; compare refusal rates by count (2/2 vs 5/5), not only by percentage.
+
 ### Threshold
 
 - With `minScore` 0.45, no question's chunks were filtered: every top score was at least 0.637. Refusals come only from the model.
-- The top-score ranges overlap: answerable 0.647–0.806, unanswerable 0.637–0.660 (q12 notice period 0.637, q11 parental leave 0.660). No threshold separates them: anything above 0.647 starts dropping answerable top chunks (q08), and q11 would still pass. The 0.60 in `.env.example` is also below every top score, so it filters no question; it only cuts lower-ranked distractor chunks (e.g. 0.53).
+- The top-score ranges overlap: answerable 0.647–0.806, unanswerable 0.637–0.660 (q12 notice period 0.637, q11 parental leave 0.660). No threshold separates them: anything above 0.647 starts dropping answerable top chunks (q08), and q11 would still pass. 0.60 is also below every top score, so it filters no question; it only cuts lower-ranked distractor chunks (e.g. 0.53).
+
+| minScore | Questions | hit@5 | Keywords | Citations | Refusals | False refusals | Decision |
+|---|---|---|---|---|---|---|---|
+| 0.45 | 13 | 100% | 100% | 100% | 100% | 0 | Kept |
+| 0.60 | 13 | 100% | 100% | 82% (9/11) | 100% | 0 | Rejected: results are better at 0.45 (q04 and q10 lose their citations at 0.60). |
+
+Both runs use the neutral-example prompt, 250/40 chunks, temperature 0 and seed 42; the 0.60 numbers come from `/rag-eval`. At 0.60 the dropped low-ranked chunks renumber the sources, which is enough to change answers.
 
 ### Known limitations
-- q08 (CV Kubernetes) still refuses although both CV chunks rank first; the model reads "no production Kubernetes experience" as missing information. Next try: a prompt rule that a stated absence is the answer.
-- q09 answers correctly as a bullet list but cites nothing.
-- The threshold cannot catch unanswerable questions (see Threshold above), so refusals rely on the model, not retrieval.
+- Fixed after the merge (see the prompt-rules experiment above): q08 no longer refuses and q09 now cites its source.
+- Citations are checked only for pointing to a used chunk, not for containing the cited fact (q08 cites the wrong CV chunk and still passes). A keyword check on the cited chunk would catch this.
+- The eval is at its ceiling: 16/16 on every metric, so it can only catch regressions until harder questions are added (for example more near-miss unanswerable questions like q16).
+- The threshold cannot catch unanswerable questions (see Threshold and the 16-question baseline above: q16 scores 0.805), so refusals rely on the model, not retrieval.
 - A fixed seed makes runs repeatable on this machine and model only; it does not make the answers better.
