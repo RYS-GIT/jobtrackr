@@ -147,6 +147,7 @@ Both runs use the neutral-example prompt, 250/40 chunks, temperature 0 and seed 
 
 ### Known limitations
 - Fixed after the merge (see the prompt-rules experiment above): q08 no longer refuses and q09 now cites its source.
-- Citations are checked only for pointing to a used chunk, not for containing the cited fact (q08 cites the wrong CV chunk and still passes).
+- Citations are checked only for pointing to a used chunk, not for containing the cited fact (q08 cites the wrong CV chunk and still passes). A keyword check on the cited chunk would catch this.
+- The eval is at its ceiling: 16/16 on every metric, so it can only catch regressions until harder questions are added (for example more near-miss unanswerable questions like q16).
 - The threshold cannot catch unanswerable questions (see Threshold and the 16-question baseline above: q16 scores 0.805), so refusals rely on the model, not retrieval.
 - A fixed seed makes runs repeatable on this machine and model only; it does not make the answers better.
