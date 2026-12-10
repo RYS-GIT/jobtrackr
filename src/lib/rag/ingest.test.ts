@@ -8,8 +8,15 @@ type ChunkRow = {
   contentHash: string;
   embedding: string;
 };
-type AppRow = { company: string; role: string; jdText: string | null; notes: string | null; updatedAt: Date };
-type DocRow = { title: string; content: string; type: "CV" | "NOTE"; updatedAt: Date };
+type IndexFields = { indexedVersion?: Date | null; indexFailedAt?: Date | null };
+type AppRow = IndexFields & {
+  company: string;
+  role: string;
+  jdText: string | null;
+  notes: string | null;
+  updatedAt: Date;
+};
+type DocRow = IndexFields & { title: string; content: string; type: "CV" | "NOTE"; updatedAt: Date };
 type SourceWhere = { sourceId: string; sourceType: string | { in: string[] } };
 type RowWhere = { where: { id: string; updatedAt?: Date } };
 
@@ -20,7 +27,12 @@ const fake = vi.hoisted(() => {
     applications: new Map<string, AppRow>(),
     documents: new Map<string, DocRow>(),
     locks: [] as string[],
+    /** Runs when a status write takes its row lock: simulates a save landing at that moment. */
+    onRowLock: undefined as (() => void) | undefined,
+    failStatusWrites: false,
   };
+  const rowsFor = (sql: string): Map<string, { updatedAt: Date } & IndexFields> =>
+    sql.includes('"Application"') ? state.applications : state.documents;
   const matches = (row: { updatedAt: Date } | undefined, updatedAt?: Date): number =>
     row && (!updatedAt || row.updatedAt.getTime() === updatedAt.getTime()) ? 1 : 0;
   const tx = {
@@ -28,6 +40,24 @@ const fake = vi.hoisted(() => {
       const sql = strings.join("?");
       if (sql.includes("pg_advisory_xact_lock")) {
         state.locks.push(String(values[0]));
+        return 1;
+      }
+      if (sql.includes("FOR UPDATE")) {
+        state.onRowLock?.();
+        return 1;
+      }
+      if (/^\s*UPDATE\b/.test(sql)) {
+        if (state.failStatusWrites) throw new Error("db down");
+        const row = rowsFor(sql).get(String(values[0]));
+        if (!row) return 0;
+        if (sql.includes('"indexedVersion" = "updatedAt"')) {
+          row.indexedVersion = row.updatedAt;
+          row.indexFailedAt = null;
+        } else if (sql.includes('"indexFailedAt" = (now()')) {
+          row.indexFailedAt = new Date();
+        } else {
+          throw new Error(`unexpected UPDATE: ${sql}`);
+        }
         return 1;
       }
       if (sql.includes('INSERT INTO "Chunk"')) {
@@ -82,7 +112,14 @@ vi.mock("@/lib/ai/config", () => ({
 import { embed } from "@/lib/ai/embeddings";
 import { mockEmbeddings } from "@/lib/ai/__mocks__/embeddings";
 import { DEFAULT_CHUNK_MAX_WORDS, DEFAULT_CHUNK_OVERLAP_WORDS } from "./chunk";
-import { ingestApplication, ingestDocument, ingestSource, syncApplication, syncDocument } from "./ingest";
+import {
+  ingestApplication,
+  ingestDocument,
+  ingestSource,
+  markIndexFailed,
+  syncApplication,
+  syncDocument,
+} from "./ingest";
 
 const APP_ID = "app1";
 const DOC_ID = "doc1";
@@ -106,6 +143,8 @@ beforeEach(() => {
   fake.state.applications.clear();
   fake.state.documents.clear();
   fake.state.locks = [];
+  fake.state.onRowLock = undefined;
+  fake.state.failStatusWrites = false;
   errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -258,6 +297,74 @@ describe("syncApplication / ingestApplication", () => {
       error: "ollama down",
     });
     expect(JSON.stringify(errorSpy.mock.calls)).not.toContain("secret JD");
+  });
+});
+
+describe("index status", () => {
+  const V1 = new Date("2026-12-01T00:00:00Z");
+  const V2 = new Date("2026-12-02T00:00:00Z");
+  const app = (updatedAt: Date): AppRow => ({ company: "Acme", role: "Dev", jdText: "Go.", notes: null, updatedAt });
+  const doc = (updatedAt: Date): DocRow => ({ title: "CV", content: "Go.", type: "CV", updatedAt });
+
+  it("records the indexed version of an application and clears an old failure", async () => {
+    fake.state.applications.set(APP_ID, { ...app(V1), indexFailedAt: new Date("2026-11-30T00:00:00Z") });
+    await syncApplication(APP_ID);
+    const row = fake.state.applications.get(APP_ID);
+    expect(row?.indexedVersion).toEqual(V1);
+    expect(row?.indexFailedAt).toBeNull();
+  });
+
+  it("records the indexed version of a document", async () => {
+    fake.state.documents.set(DOC_ID, doc(V1));
+    await syncDocument(DOC_ID);
+    expect(fake.state.documents.get(DOC_ID)?.indexedVersion).toEqual(V1);
+  });
+
+  it("does not record a skipped run", async () => {
+    fake.state.applications.set(APP_ID, app(V1));
+    vi.mocked(embed).mockImplementationOnce(async (texts) => {
+      fake.state.applications.set(APP_ID, app(V2));
+      return texts.map(() => []);
+    });
+    await syncApplication(APP_ID);
+    expect(fake.state.applications.get(APP_ID)?.indexedVersion).toBeUndefined();
+  });
+
+  it("does not mark a newer version indexed when a save lands before the status write", async () => {
+    fake.state.documents.set(DOC_ID, doc(V1));
+    fake.state.onRowLock = () => fake.state.documents.set(DOC_ID, doc(V2));
+    await syncDocument(DOC_ID);
+    expect(fake.state.documents.get(DOC_ID)?.indexedVersion).toBeUndefined();
+  });
+
+  it.each([
+    ["application", () => fake.state.applications.set(APP_ID, app(V1)), () => ingestApplication(APP_ID),
+      () => fake.state.applications.get(APP_ID)],
+    ["document", () => fake.state.documents.set(DOC_ID, doc(V1)), () => ingestDocument(DOC_ID),
+      () => fake.state.documents.get(DOC_ID)],
+  ] as const)("records a failed %s ingest", async (_kind, seed, run, read) => {
+    seed();
+    mockEmbeddings.failNext(new Error("ollama down"));
+    await run();
+    expect(read()?.indexFailedAt).toBeInstanceOf(Date);
+    expect(read()?.indexedVersion).toBeUndefined();
+  });
+
+  it("only logs when the failure itself cannot be recorded", async () => {
+    fake.state.applications.set(APP_ID, app(V1));
+    mockEmbeddings.failNext(new Error("ollama down"));
+    fake.state.failStatusWrites = true;
+    await expect(ingestApplication(APP_ID)).resolves.toBeUndefined();
+    expect(errorSpy).toHaveBeenCalledWith("[rag] could not record index failure", {
+      source: "application",
+      id: APP_ID,
+      error: "db down",
+    });
+  });
+
+  it("records a failure without the row existing as a no-op", async () => {
+    await expect(markIndexFailed("document", "missing")).resolves.toBeUndefined();
+    expect(errorSpy).not.toHaveBeenCalled();
   });
 });
 

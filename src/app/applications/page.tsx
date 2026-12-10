@@ -2,7 +2,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { buildApplicationWhere, formatStatus, needsFollowUp } from "@/lib/applications";
 import { db } from "@/lib/db";
+import { indexStatus } from "@/lib/index-status";
 import { applicationFiltersSchema, applicationStatusSchema, type ApplicationFilters } from "@/lib/schemas";
+import { IndexStatusBadge } from "../index-status-badge";
 import { DeleteButton } from "./delete-button";
 
 type SearchParams = PageProps<"/applications">["searchParams"];
@@ -57,7 +59,16 @@ async function ApplicationList({ searchParams }: { searchParams: SearchParams })
   const applications = await db.application.findMany({
     where: buildApplicationWhere(filters),
     orderBy: [{ appliedOn: "desc" }, { createdAt: "desc" }],
-    select: { id: true, company: true, role: true, status: true, appliedOn: true },
+    select: {
+      id: true,
+      company: true,
+      role: true,
+      status: true,
+      appliedOn: true,
+      updatedAt: true,
+      indexedVersion: true,
+      indexFailedAt: true,
+    },
   });
   const today = new Date();
 
@@ -110,6 +121,7 @@ async function ApplicationList({ searchParams }: { searchParams: SearchParams })
                         Follow up
                       </span>
                     )}
+                    <IndexStatusBadge status={indexStatus(application, today)} />
                   </div>
                 </td>
                 <td className="py-2 tabular-nums">

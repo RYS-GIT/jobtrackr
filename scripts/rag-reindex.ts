@@ -3,7 +3,13 @@ import "dotenv/config";
 import { getAiConfig } from "../src/lib/ai/config";
 import { db } from "../src/lib/db";
 import { errorSummary } from "../src/lib/log";
-import { APPLICATION_SOURCE_TYPES, syncApplication, syncDocument, type IngestResult } from "../src/lib/rag/ingest";
+import {
+  APPLICATION_SOURCE_TYPES,
+  markIndexFailed,
+  syncApplication,
+  syncDocument,
+  type IngestResult,
+} from "../src/lib/rag/ingest";
 
 type Source = { kind: "application" | "document"; id: string; sync: (id: string) => Promise<IngestResult> };
 
@@ -47,6 +53,7 @@ async function main(): Promise<void> {
       totals.failed++;
       // Capped message only: never print chunk content.
       console.error(`[${i + 1}/${sources.length}] ${source.kind} ${source.id} FAILED: ${errorSummary(err)}`);
+      await markIndexFailed(source.kind, source.id);
     }
   }
 

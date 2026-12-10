@@ -164,3 +164,34 @@ Both runs use the neutral-example prompt, 250/40 chunks, temperature 0 and seed 
 - Locally, `npx tsc --noEmit` doesn't run `next typegen`, so `/ship-pr` can pass on stale `.next/types` that CI would reject. Option: make the `typecheck` script `next typegen && tsc --noEmit` and use it in `/ship-pr` and CI.
 - Actions are pinned to major tags (`@v4`), not commit SHAs.
 - No e2e or RAG eval in CI; run `npm run test:e2e` and `/rag-eval` locally.
+
+## M10: Full review and fixes (PR A)
+
+- I asked for a `code-reviewer` run on the whole codebase, not a diff, focused on security, error handling and `CLAUDE.md` consistency. It found nothing critical; SQL, Zod validation, plain-text rendering and the Ollama boundary were already solid. I took its top 10 as a fix plan: must fix, should fix, skip. Items 1–8 went into PR A (#14); the stale-index badge became PR B.
+- The prettier hook had never worked. `xargs` split the path at the space in "JobTrackr App", so no file was ever formatted. Claude confirmed the split with `printf`, quoted the path, and tested the hook on a real file. The pre-commit review then suggested skipping an empty path. While testing that, Claude found that `jq -r` prints the string `null` for a missing field, and a PostToolUse hook that exits 2 sends its error back to Claude. Final hook: `jq -r '.tool_input.file_path // empty'` plus `if [ -n "$f" ]`. Claude checked it end to end with a throwaway file, formatted after both a Write and an Edit.
+- Once the hook worked, it rewrapped files to prettier's default 80 columns, because the repo had no config. Claude restored the four affected test files and reapplied its changes with a script, so the diff held only real changes. I added `.prettierrc` with `printWidth: 110`.
+- Before approving the length caps, I checked my data: the longest `jdText` is 5,957 characters, the longest notes 126, and no saved URL uses a non-http(s) scheme. This partly fixes the M6 limitation "the Job description textarea has no max length": the server now caps `jdText` at 20,000 characters, though the textarea itself still has no `maxLength`.
+- Postgres now binds to `127.0.0.1`. After recreating the container, `lsof -i :5432` showed only localhost.
+- Decided: `jdParsed` stays as the raw parse of the pasted JD (see the M6 limitation), so it isn't changed when the application is edited.
+- Skipped from the review: pinning actions to SHAs, a pgvector integration test in CI, escaping `%`/`_` in search, auth/rate limits/CSP, and batching chunk inserts.
+
+### Known limitations
+
+- At 110 columns, 37 of 68 source files are still not prettier-clean. The hook reformats parts of any of them that Claude edits, so a separate `style:` PR (`npx prettier --write src scripts`) would keep later diffs clean.
+- A failed delete throws a generic error to `error.tsx` instead of showing a message next to the button.
+
+## M10: Index status (PR B)
+
+- The review plan said `indexedAt` (time) and `indexError` (message). Claude proposed and I accepted a different design. It stores `indexedVersion`, the row's `updatedAt` at the time it was indexed, plus `indexFailedAt`, a timestamp only. Two reasons:
+  - Writing `indexedAt` through Prisma bumps `@updatedAt`, so every row would look stale.
+  - An error message can echo query parameters, which include CV and JD text, and a column keeps it, unlike a log.
+- The migration only adds four nullable columns, which I checked. Status writes use raw SQL so `updatedAt` isn't bumped. Claude's script to check how a JS `Date` compares in raw SQL was denied, so the design avoids the question: the version check uses Prisma's typed `count` under a `FOR UPDATE` row lock, and `indexedVersion` is copied from the row's own `updatedAt` column.
+- One rule (`indexStatus`) drives everything. A row is "Indexing…" for 5 minutes after a save, and "Not indexed" if indexing failed or never finished, which covers a dev-server restart that kills `after()`. The list pages show a badge, and `/ask` shows one warning line if any row isn't indexed. Under `cacheComponents` the clock has to be read after the database query, and the `/ask` warning sits in `<Suspense>`.
+- This addresses the M8 limitation "a failed ingest is only logged": it is now visible, though there is still no retry. Rows created before this PR showed "Not indexed" until I ran `npm run rag:reindex`; after that, the pages showed no badges.
+- `/rag-eval` after the change: unchanged at 16/16 on every metric, 26 chunks. I chose not to act on its threshold note (see M9 Threshold).
+
+### Known limitations
+
+- If recording the failure also fails (database down), the row shows "Indexing…" for up to 5 minutes before "Not indexed".
+- `markIndexFailed` marks the row's current version, so a save made while a failing run was in flight can briefly show "Not indexed" until its own run succeeds.
+- The `/ask` check reads the status fields of every application and document on each page load. That is fine at this size, but a SQL count would scale better.
