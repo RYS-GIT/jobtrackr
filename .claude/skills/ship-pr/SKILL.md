@@ -3,7 +3,7 @@ name: ship-pr
 description: Verify, update from main, commit to a feature branch and open a PR, with confirmations. Use only when the user runs /ship-pr.
 disable-model-invocation: true
 argument-hint: [optional commit message hint]
-allowed-tools: Bash(git status) Bash(git branch --show-current) Bash(git diff:*) Bash(git log:*) Bash(git fetch origin) Bash(npm run lint) Bash(npx tsc --noEmit) Bash(npm run test:*) Bash(npm run build) Bash(gh pr list:*) Bash(gh pr view:*)
+allowed-tools: Bash(git status) Bash(git branch --show-current) Bash(git diff:*) Bash(git log:*) Bash(git fetch origin) Bash(npm run format:check) Bash(npm run lint) Bash(npx tsc --noEmit) Bash(npm run test:*) Bash(npm run build) Bash(gh pr list:*) Bash(gh pr view:*)
 ---
 
 Follow these steps in order. Stop and report if any step fails. Never skip a confirmation.
@@ -20,11 +20,12 @@ Follow these steps in order. Stop and report if any step fails. Never skip a con
 
 ## 3. Verify everything
 Run each, and report a one-line pass/fail per command (no full output):
+- `npm run format:check`
 - `npm run lint`
 - `npx tsc --noEmit`
 - `npm run test`
 - `npm run build`
-If any fail: fix them, re-run all four, and tell me what you changed. If you can't fix one, STOP and explain.
+If any fail: fix them, re-run all five, and tell me what you changed. If you can't fix one, STOP and explain.
 
 ## 4. Review
 - If the code-reviewer subagent already reviewed these exact changes in this session (e.g. via /new-feature) and nothing changed since, skip this step and say so.

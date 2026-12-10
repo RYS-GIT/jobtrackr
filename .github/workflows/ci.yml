@@ -1,4 +1,4 @@
-# CI: lint, typecheck, unit tests and build on every PR and push to main.
+# CI: format check, lint, typecheck, unit tests and build on every PR and push to main.
 # Runs on a free GitHub-hosted Linux runner only. No secrets are used.
 # Left out on purpose: Playwright e2e (needs Postgres) and the RAG eval (needs Postgres and Ollama).
 # Tests mock the LLM, embeddings and DB, so no model or database is started here.
@@ -43,6 +43,8 @@ jobs:
       # Deliberate: postinstall already ran this during npm ci; kept explicit so a
       # missing generated client fails loudly here. Costs only a few seconds.
       - run: npx prisma generate
+      # Fails on unformatted code. Fix locally with: npx prettier --write src scripts tests e2e
+      - run: npm run format:check
       - run: npm run lint
       # Generates .next/types (PageProps, LayoutProps, routes) that next-env.d.ts
       # imports. Locally these exist from earlier builds; a fresh checkout has none.
