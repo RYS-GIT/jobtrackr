@@ -1,0 +1,52 @@
+# CI: lint, typecheck, unit tests and build on every PR and push to main.
+# Runs on a free GitHub-hosted Linux runner only. No secrets are used.
+# Left out on purpose: Playwright e2e (needs Postgres) and the RAG eval (needs Postgres and Ollama).
+# Tests mock the LLM, embeddings and DB, so no model or database is started here.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Cancel superseded runs on PR branches, but never cancel a run on main.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Dummy values only (never real secrets). Prisma config and db.ts read
+      # DATABASE_URL at load time; nothing connects to it in CI.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci?schema=public
+      LLM_MODEL: ci-dummy-llm
+      EMBED_MODEL: nomic-embed-text
+      OLLAMA_HOST: http://127.0.0.1:11434
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      # Deliberate: postinstall already ran this during npm ci; kept explicit so a
+      # missing generated client fails loudly here. Costs only a few seconds.
+      - run: npx prisma generate
+      - run: npm run lint
+      # Generates .next/types (PageProps, LayoutProps, routes) that next-env.d.ts
+      # imports. Locally these exist from earlier builds; a fresh checkout has none.
+      - run: npx next typegen
+      - run: npx tsc --noEmit
+      - run: npm run test
+      - run: npm run build
