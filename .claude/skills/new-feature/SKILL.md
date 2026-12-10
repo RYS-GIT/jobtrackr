@@ -10,7 +10,7 @@ Build this feature: $ARGUMENTS
 1. Read CLAUDE.md and only the files relevant to the feature.
 2. Write a short plan: files to change, Zod schema changes, tests to add. Stop and wait for approval.
 3. After approval: write the tests first, then the code.
-4. Run `npm run lint`, `npx tsc --noEmit`, `npm run test`. Fix failures.
+4. Run `npm run format:check`, `npm run lint`, `npx tsc --noEmit`, `npm run test`. Fix failures.
 5. Review: run `git fetch origin` first, then use the code-reviewer subagent on the changes. Pass it the list of new files from `git ls-files --others --exclude-standard`.
    - Fix findings marked as bugs or security issues yourself, tell me every fix you made, then re-run step 4.
    - Exception: never change `.claude/` files, permissions, hooks or CI because of a finding without my OK.
