@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { parseJobDescription } from "@/lib/ai/jd-parser";
 import { db } from "@/lib/db";
+import { errorSummary } from "@/lib/log";
 import { APPLICATION_SOURCE_TYPES, deleteSourceChunks, ingestApplication } from "@/lib/rag/ingest";
 import {
   applicationIdSchema,
@@ -15,6 +16,8 @@ import {
 } from "@/lib/schemas";
 
 const LIST_PATH = "/applications";
+const SAVE_FAILED = "Couldn't save. Try again.";
+const DELETE_FAILED = "Couldn't delete. Try again.";
 
 export async function createApplication(
   _prev: ApplicationFormState,
@@ -25,7 +28,13 @@ export async function createApplication(
     return { errors: z.flattenError(parsed.error).fieldErrors };
   }
 
-  const { id } = await db.application.create({ data: parsed.data, select: { id: true } });
+  let id: string;
+  try {
+    ({ id } = await db.application.create({ data: parsed.data, select: { id: true } }));
+  } catch (err) {
+    console.error("[applications] create failed", { error: errorSummary(err) });
+    return { message: SAVE_FAILED };
+  }
   // Runs after the response; reads the row itself and never throws.
   after(() => ingestApplication(id));
 
@@ -49,19 +58,25 @@ export async function updateApplication(
 
   // jdParsed is only set on create; edits never touch it.
   const { company, role, status, url, appliedOn, jdText, notes } = parsed.data;
-  const { count } = await db.application.updateMany({
-    where: { id: parsedId.data },
-    // null clears a field the user emptied; undefined would leave it unchanged.
-    data: {
-      company,
-      role,
-      status,
-      url: url ?? null,
-      jdText: jdText ?? null,
-      notes: notes ?? null,
-      ...(appliedOn ? { appliedOn } : {}),
-    },
-  });
+  let count: number;
+  try {
+    ({ count } = await db.application.updateMany({
+      where: { id: parsedId.data },
+      // null clears a field the user emptied; undefined would leave it unchanged.
+      data: {
+        company,
+        role,
+        status,
+        url: url ?? null,
+        jdText: jdText ?? null,
+        notes: notes ?? null,
+        ...(appliedOn ? { appliedOn } : {}),
+      },
+    }));
+  } catch (err) {
+    console.error("[applications] update failed", { id: parsedId.data, error: errorSummary(err) });
+    return { message: SAVE_FAILED };
+  }
   if (count === 0) {
     return { message: "Application not found" };
   }
@@ -84,10 +99,16 @@ export async function deleteApplication(id: string): Promise<void> {
   // Row first, then the chunks under the source lock; both commit together. An ingest that holds the
   // lock first is waited out and its chunks are deleted right after; one that runs later sees the row
   // gone and skips. Either way no chunks are left behind.
-  await db.$transaction(async (tx) => {
-    await tx.application.deleteMany({ where: { id: parsedId.data } });
-    await deleteSourceChunks(tx, APPLICATION_SOURCE_TYPES, parsedId.data);
-  });
+  try {
+    await db.$transaction(async (tx) => {
+      await tx.application.deleteMany({ where: { id: parsedId.data } });
+      await deleteSourceChunks(tx, APPLICATION_SOURCE_TYPES, parsedId.data);
+    });
+  } catch (err) {
+    console.error("[applications] delete failed", { id: parsedId.data, error: errorSummary(err) });
+    // Generic message; the nearest error.tsx renders it.
+    throw new Error(DELETE_FAILED);
+  }
 
   revalidatePath(LIST_PATH);
 }

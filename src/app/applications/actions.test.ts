@@ -117,3 +117,28 @@ describe("RAG ingest wiring", () => {
     expect(mocks.db.$transaction).not.toHaveBeenCalled();
   });
 });
+
+describe("database failures", () => {
+  const DB_ERROR = new Error("connect ECONNREFUSED 127.0.0.1:5432 secret-notes");
+
+  it.each([
+    ["create", () => createApplication({}, form({ company: "Acme", role: "Dev" })), "create"],
+    ["update", () => updateApplication(ID, {}, form({ company: "Acme", role: "Dev" })), "updateMany"],
+  ] as const)("returns a generic message when %s fails", async (_name, run, method) => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.db.application[method].mockRejectedValueOnce(DB_ERROR);
+    const state = await run();
+    expect(state).toEqual({ message: "Couldn't save. Try again." });
+    expect(redirect).not.toHaveBeenCalled();
+    expect(mocks.afterCallbacks).toHaveLength(0);
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+    errorSpy.mockRestore();
+  });
+
+  it("throws a generic error when delete fails", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.db.$transaction.mockRejectedValueOnce(DB_ERROR);
+    await expect(deleteApplication(ID)).rejects.toThrow(/^Couldn't delete\. Try again\.$/);
+    errorSpy.mockRestore();
+  });
+});
